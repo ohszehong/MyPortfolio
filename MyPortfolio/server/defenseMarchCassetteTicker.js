@@ -226,6 +226,7 @@ function init() {
           (clientId) => clientId === message.value,
         );
         clientIds.splice(index, 1);
+        clients[message.value]?.gameStatesManager?.destroy();
         delete clients[message.value];
     }
   });

@@ -296,6 +296,7 @@ export default class PawnActor extends Actor {
           this,
           animationName,
           characterAnimationsData[animationName],
+          this.facingDirection,
         );
       } else if (Object.keys(abilitySets).includes(animationName)) {
         const animationData = characterAnimationsData[animationName];
@@ -310,6 +311,7 @@ export default class PawnActor extends Actor {
             this,
             animationName,
             characterAnimationsData[animationName],
+            this.facingDirection,
           ),
           animationData.range,
           animationData.melee,

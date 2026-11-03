@@ -38,6 +38,14 @@ export default function processTick_General(
 
   if (!allActors || allActors.length <= 0) return;
 
+  _moveActorsAndCheckBlockCollisions(
+    allActors,
+    allNonActorBlockCollisions,
+    gameStatesManager,
+    deltaTime,
+    checkBlockCollisions,
+  );
+
   if (checkAttackAndHealCollisions) {
     const allAttackAndHealCollisions =
       getAllSpawnedAttackAndHealCollisions(gameStatesManager);
@@ -46,14 +54,6 @@ export default function processTick_General(
       allAttackAndHealCollisions,
     );
   }
-
-  _moveActorsAndCheckBlockCollisions(
-    allActors,
-    allNonActorBlockCollisions,
-    gameStatesManager,
-    deltaTime,
-    checkBlockCollisions,
-  );
 
   if (checkSoundTriggers && clientSide) {
     _checkMovingPawnActorsWithWalkingSoundTriggers(
@@ -221,6 +221,7 @@ function _checkAttackAndHealCollisions(
     });
     //for non-singleTarget projectile, destroy it if it reached its targetPosition
     if (isSummonedActor && ref.hasReachedTarget === false) {
+      if (!collision.corners) return false;
       //reference
       // newCollisionData.corners = [
       //         [collision.ddx, collision.ddy],
@@ -228,6 +229,7 @@ function _checkAttackAndHealCollisions(
       //         [ddx2, ddy2],
       //         [collision.ddx, ddy2],
       //       ].map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
+      console.log("cosadasd: ", collision);
       const [c0, c1, , c3] = collision.corners;
 
       //two edges leaving corner c0

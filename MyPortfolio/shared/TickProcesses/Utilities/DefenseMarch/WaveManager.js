@@ -1,4 +1,4 @@
-import PawnActor from "../../../Actors/PawnActor";
+import PawnActor from "../../../Actors/PawnActor.js";
 
 export default class WaveManager {
   DELAY_BEFORE_NEXT_WAVE = 5000;
@@ -364,12 +364,12 @@ function summonWaveOnALane(
 
   const SMALL_DISTANCE_BETWEEN_EACH_SUMMON = 30;
   const BIG_DISTANCE_BETWEEN_EACH_SUMMON = 50;
-  const currentWave = this.signalsManager.statesManager.currentWave;
+  const currentWave = signalsManager.statesManager.currentWave;
 
-  let currentDxPosition = startingSummonLocation.dx;
-  const dyPosition = startingSummonLocation.dy;
+  let currentDxPosition = startingSummonLocation.x;
+  const dyPosition = startingSummonLocation.y;
 
-  const actualIndex = 0;
+  let actualIndex = 0;
   for (let i = 0; i < pawnActorList.length; i++) {
     //summon boss first if available
     if (bossName && Number.isInteger(bossSummonIndex)) {
@@ -420,4 +420,5 @@ function summonWaveOnALane(
       console.log(`Wave Manager (MOB): ${result.message}`);
     }
   }
+  console.log("current wave: ", currentWave);
 }

@@ -1,5 +1,5 @@
-import getTarget from "./getTarget";
-import actorsAreWithinRange from "../Generals/actorsAreWithinRange";
+import getTarget from "./getTarget.js";
+import actorsAreWithinRange from "../Generals/actorsAreWithinRange.js";
 
 import TargetTypes from "../../../Standards/TargetTypes.json" with { type: "json" };
 import AbilityTypes from "../../../Standards/AbilityTypes.json" with { type: "json" };

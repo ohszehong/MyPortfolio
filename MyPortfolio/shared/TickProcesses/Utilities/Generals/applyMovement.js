@@ -42,10 +42,13 @@ export default function applyMovement(
 
       //get angle in radians toward target
       const targetAngle = Math.atan2(vecY, vecX);
+      console.log("target angle:", targetAngle);
 
       //snap to the targetAngle instantly in the beginning
-      if (actor.currentFacingAngleInRadians === undefined)
+      if (actor.currentFacingAngleInRadians === undefined) {
         actor.currentFacingAngleInRadians = targetAngle;
+        console.log("currentfacingangle:", actor.currentFacingAngleInRadians);
+      }
 
       let diff = targetAngle - actor.currentFacingAngleInRadians;
       diff = ((diff + Math.PI) % (2 * Math.PI)) - Math.PI;

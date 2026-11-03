@@ -15,6 +15,8 @@ import PawnActor from "../../shared/Actors/PawnActor.js";
 import TileActor from "../../shared/Actors/TileActor.js";
 import DefenseMarchCassetteSignalsManager from "../../shared/SignalsManagers/DefenseMarchCassetteSignalsManager.js";
 
+import WaveManager from "../../shared/TickProcesses/Utilities/DefenseMarch/WaveManager.js";
+
 export default class GameStatesManager {
   cassetteIndex;
   cassetteName;
@@ -85,6 +87,7 @@ export default class GameStatesManager {
 
   currentGameTick = 0;
 
+  waveManager = null;
   signalsManager = null;
 
   getSerializedActors() {
@@ -221,6 +224,7 @@ export default class GameStatesManager {
         case 1:
           this.cassetteName = "DefenseMarchCassette";
           this.signalsManager = new DefenseMarchCassetteSignalsManager(this);
+          this.waveManager = new WaveManager(this);
           this.dirToSummonActorsDataJSONFile = path.join(
             this.dirToCassetteContentData,
             this.cassetteName,
@@ -757,4 +761,32 @@ export default class GameStatesManager {
       console.log("new sanitized camera x: ", this.cameraPosition.x);
     }
   };
+
+  destroy() {
+    this.cassetteIndex = null;
+    this.cassetteName = null;
+    this.cameraPosition = null;
+
+    this.playerActor = null;
+    this.allyPawnActors = null;
+    this.enemyPawnActors = null;
+    this.summonedActors = null;
+    this.tileActors = null;
+
+    this.allySummonLocations = null;
+    this.enemySummonLocations = null;
+
+    this.mapCollisions = null;
+    this.spawnCollisions = null;
+    this.mapJumpTriggers = null;
+    this.mapSoundTriggers = null;
+
+    this.selectedObject = null;
+    this.signalsManager = null;
+    this.waveManager = null;
+
+    this.pawnActorsBlobDictionary = null;
+    this.summonActorsBlobDictionary = null;
+    this.tileActorsBlobDictionary = null;
+  }
 }

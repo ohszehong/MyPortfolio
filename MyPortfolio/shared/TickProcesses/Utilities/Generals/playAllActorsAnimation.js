@@ -53,13 +53,15 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
 
     //rotate collision boxes based on projectile's currentFacingAngleInRadians
     if (actor.summonActorType === SummonActorTypes.Projectile) {
+      //TO-DO: continue here...
+      console.log("sss: ", actor.currentFacingAngleInRadians);
       if (actor.currentFacingAngleInRadians != undefined) {
         const cos = Math.cos(actor.currentFacingAngleInRadians);
         const sin = Math.sin(actor.currentFacingAngleInRadians);
 
         const rotatedCollisions = currentFrameData.collisions.forEach(
           (collision) => {
-            let newCollisionData;
+            let newCollisionData = {};
             const ddx2 = collision.ddx + collision.width;
             const ddy2 = collision.ddy - collision.height;
 
@@ -74,6 +76,7 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
               [collision.ddx, ddy2],
             ].map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
 
+            console.log("new collision data: ", newCollisionData);
             newCollisionsData.push(newCollisionData);
           },
         );
@@ -113,7 +116,7 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
     gameStatesManager.spawnCollisions.push(...collisions);
   }
 
-  if (currentFrameData.summons.length <= 0) return;
+  if (!currentFrameData.summons || currentFrameData.summons.length <= 0) return;
 
   currentFrameData.summons.forEach((summon) => {
     let newSummonedActor = null;

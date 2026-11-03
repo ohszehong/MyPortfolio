@@ -80,7 +80,15 @@ export default class SummonedActor extends Actor {
     }
     const tempId = `${from.tempId}${staticId}`;
 
-    super(staticId, tempId, actorName, startingPosition, blockCollision, false);
+    super(
+      staticId,
+      tempId,
+      actorName,
+      facingDirection,
+      startingPosition,
+      blockCollision,
+      false,
+    );
 
     this.from = from;
     this.facingDirection = facingDirection;
