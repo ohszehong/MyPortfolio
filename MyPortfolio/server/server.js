@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import https from "https";
+import http from "http";
 import fs from "fs";
 import httpsInit from "./httpsHandler.js";
 import wsInit from "./wsHandler.js";
@@ -44,18 +45,21 @@ let clientWebSockets = [
 ];
 
 const app = httpsInit(__serverDirPath, gameStatesTickers);
-const httpsServer = https.createServer(
-  {
-    key: fs.readFileSync(process.env.SERVER_KEY_PATH),
-    cert: fs.readFileSync(process.env.SERVER_CERT_PATH),
-    //ca: fs.readFileSync(process.env.SERVER_CA_CERT_PATH),
-    requestCert: false,
-    rejectUnauthorized: false,
-  },
-  app,
-);
-wsInit(httpsServer, gameStatesTickers, clientWebSockets);
+// const httpsServer = https.createServer(
+//   {
+//     //key: fs.readFileSync(process.env.SERVER_KEY_PATH),
+//     //cert: fs.readFileSync(process.env.SERVER_CERT_PATH),
+//     //ca: fs.readFileSync(process.env.SERVER_CA_CERT_PATH),
+//     requestCert: false,
+//     rejectUnauthorized: false,
+//   },
+//   app,
+// );
 
-httpsServer.listen(port, () => {
+const httpServer = http.createServer(app);
+
+wsInit(httpServer, gameStatesTickers, clientWebSockets);
+
+httpServer.listen(port, () => {
   console.log(`app is listening on port ${port}`);
 });

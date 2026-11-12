@@ -25,6 +25,8 @@ import DefenseMarchCassetteSignalsManager from "../../shared/SignalsManagers/Def
 import WaveManager from "../../shared/TickProcesses/Utilities/DefenseMarch/WaveManager.js";
 
 export default class ClientStatesManager {
+  debug_mode = true;
+
   userId = null;
   cassetteIndex = null;
   cassetteName = null;
@@ -1498,7 +1500,7 @@ export default class ClientStatesManager {
             }
           }
           //SummonedActor -> either ProjectileActor or VFXHitBoxActor
-          else if (actor.summonActorType) {
+          else if (actor.summonActorType != undefined) {
             const summonActorTypeName =
               actor.summonActorType === SummonActorTypes.Projectile
                 ? "projectiles"
@@ -1578,6 +1580,7 @@ export default class ClientStatesManager {
                 }
               } else {
                 //draw normally, for non-rotated projectiles
+
                 context2d.drawImage(
                   actorBitmap,
                   currentFrameSpritesheetOffset.x,
@@ -1683,6 +1686,45 @@ export default class ClientStatesManager {
             });
             context2d.restore();
           }
+        }
+
+        //draw collision boxes in debug mode
+        if (this.debug_mode) {
+          context2d.save();
+          context2d.strokeStyle = "red";
+          context2d.lineWidth = 1;
+
+          //console.log("spawnCollisions: ", this.spawnCollisions);
+          // this.spawnCollisions.forEach((collision) => {
+          //   context2d.strokeRect(
+          //     collision.source.position.dx -
+          //       collision.ddx -
+          //       this.cameraPosition.x,
+          //     collision.source.position.dy -
+          //       collision.ddy -
+          //       this.cameraPosition.y,
+          //     collision.width,
+          //     collision.height,
+          //   );
+          // });
+
+          //TO-DO: continue here, find out why the collisions position are all out of places
+          this.allActorsSortedByY.forEach((actor) => {
+            if (actor.collision) {
+              const currentFrameSpritesheetOffset =
+                actor.currentRenderData?.frameData?.spritesheetOffset;
+              context2d.strokeRect(
+                actor.position.dx + actor.collision.ddx,
+                actor.position.dy -
+                  actor.collision.ddy -
+                  currentFrameSpritesheetOffset.height -
+                  this.cameraPosition.y,
+                actor.collision.width,
+                actor.collision.height,
+              );
+            }
+          });
+          context2d.restore();
         }
       }
     } catch (err) {

@@ -54,6 +54,8 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
     //rotate collision boxes based on projectile's currentFacingAngleInRadians
     if (actor.summonActorType === SummonActorTypes.Projectile) {
       //TO-DO: continue here...
+      //check on summonactors array whether they exists
+      //also, check on why projectiles are not appearing...
       console.log("sss: ", actor.currentFacingAngleInRadians);
       if (actor.currentFacingAngleInRadians != undefined) {
         const cos = Math.cos(actor.currentFacingAngleInRadians);
@@ -113,6 +115,7 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
       newCollisionsData.length > 0
         ? newCollisionsData
         : currentFrameData.collisions;
+
     gameStatesManager.spawnCollisions.push(...collisions);
   }
 
@@ -146,8 +149,8 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
       }
 
       const truePosition = {
-        dx: actor.position.dx + summon.projectile.x,
-        dy: actor.position.dy + summon.projectile.y,
+        dx: actor.position.dx - summon.projectile.x,
+        dy: actor.position.dy - summon.projectile.y,
       };
 
       const travellingSpeed = summon.projectile.travellingSpeed;
