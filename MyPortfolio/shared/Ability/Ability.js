@@ -12,11 +12,17 @@ export default class Ability {
 
   range;
   melee;
+
+  affectSameLaneOnly;
+
   target;
   targetDistancePriority; //0 = nearest, 1 = furthest
   singleTarget;
 
   repeatable;
+
+  summonProjectile;
+  summonVFXHitBox;
 
   constructor(
     abilityIndex,
@@ -30,6 +36,9 @@ export default class Ability {
     scalingType = "attack",
     singleTarget = false,
     repeatable = false,
+    summonProjectile = false,
+    summonVFXHitBox = false,
+    affectSameLaneOnly = true,
   ) {
     this.abilityIndex = abilityIndex;
     this.abilityAnimation = abilityAnimation;
@@ -45,5 +54,10 @@ export default class Ability {
     this.targetDistancePriority = targetDistancePriority;
     this.singleTarget = singleTarget;
     this.repeatable = repeatable;
+
+    this.summonProjectile = summonProjectile;
+    this.summonVFXHitBox = summonVFXHitBox;
+
+    this.affectSameLaneOnly = affectSameLaneOnly;
   }
 }

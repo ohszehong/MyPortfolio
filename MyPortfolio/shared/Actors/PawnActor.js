@@ -20,7 +20,7 @@ export default class PawnActor extends Actor {
     data.activeStateAnimationName = this.activeStateAnimationName;
     data.activeAbilityIndex = this.activeAbilityIndex;
     data.previousActiveAbilityIndex = this.previousActiveAbilityIndex;
-    data.notUsingAbilityFor = this.notUsingAbilityFor;
+    data.notUsingAbilityFor = this._notUsingAbilityFor;
 
     //save latest animation data on active state animation or active ability
     if (this.activeStateAnimationName) {
@@ -101,9 +101,9 @@ export default class PawnActor extends Actor {
 
   //this is the delta time use for keep track with the attack speed before the character is able to use ability again
   //_notUsingAbilityFor has to initialized equal to the actor current attack speed so that they can immediately use ability upon summoned
-  notUsingAbilityFor;
+  _notUsingAbilityFor;
 
-  lockedTarget;
+  targetActor;
 
   constructor(
     staticId,
@@ -111,7 +111,7 @@ export default class PawnActor extends Actor {
     actorName,
     facingDirection,
     position,
-    collision,
+    defaultCollision,
     selectable,
   ) {
     super(
@@ -120,7 +120,7 @@ export default class PawnActor extends Actor {
       actorName,
       facingDirection,
       position,
-      collision,
+      defaultCollision,
       selectable,
     );
   }
@@ -133,7 +133,7 @@ export default class PawnActor extends Actor {
     position,
     actorBlobDictionary,
   ) {
-    const collision = {
+    const defaultCollision = {
       ...actorBlobDictionary.collision,
       targetType: actorBlobDictionary.targetType,
     };
@@ -145,7 +145,7 @@ export default class PawnActor extends Actor {
       actorName,
       facingDirection,
       position,
-      collision,
+      defaultCollision,
       selectable,
     );
 
@@ -187,10 +187,10 @@ export default class PawnActor extends Actor {
       frameData: null,
     };
 
-    pawnActor.notUsingAbilityFor =
+    pawnActor._notUsingAbilityFor =
       pawnActor.actorCurrentStats.attackspeed * 1000;
 
-    pawnActor.lockedTarget = null;
+    pawnActor.targetActor = null;
 
     return pawnActor;
   }
@@ -206,7 +206,7 @@ export default class PawnActor extends Actor {
       existingActorData.actorName,
       existingActorData.facingDirection,
       existingActorData.position,
-      existingActorData.collision,
+      existingActorData.defaultCollision,
       existingActorData.selectable,
     );
 
@@ -265,10 +265,10 @@ export default class PawnActor extends Actor {
       frameData: null,
     };
 
-    //don't have to save lockedTarget Id, just let the ticker set the target back again
-    pawnActor.lockedTarget = null;
+    //don't have to save targetActor Id, just let the ticker set the target back again
+    pawnActor.targetActor = null;
 
-    pawnActor.notUsingAbilityFor = existingActorData.notUsingAbilityFor;
+    pawnActor._notUsingAbilityFor = existingActorData.notUsingAbilityFor;
 
     return pawnActor;
   }
@@ -305,12 +305,15 @@ export default class PawnActor extends Actor {
           animationData.scalingValue *
           this.actorCurrentStats[animationData.scalingType];
 
+        const summonProjectile = animationData.summonProjectile ? true : false;
+        const summonVFXHitBox = animationData.summonVFXHitBox ? true : false;
+
         abilitySets[animationName] = new Ability(
           AbilityTypes[animationName],
           new DirectionDependentAnimation(
             this,
             animationName,
-            characterAnimationsData[animationName],
+            animationData,
             this.facingDirection,
           ),
           animationData.range,
@@ -322,6 +325,9 @@ export default class PawnActor extends Actor {
           animationData.scalingType,
           animationData.singleTarget,
           animationData.repeatable,
+          summonProjectile,
+          summonVFXHitBox,
+          animationData.affectSameLaneOnly,
         );
       }
     });
@@ -367,7 +373,7 @@ export default class PawnActor extends Actor {
   }
 
   canUseAbility() {
-    if (this.notUsingAbilityFor >= this.actorCurrentStats.attackspeed * 1000) {
+    if (this._notUsingAbilityFor >= this.actorCurrentStats.attackspeed * 1000) {
       return true;
     }
     return false;
@@ -453,11 +459,7 @@ export default class PawnActor extends Actor {
     this.currentRenderData.ability = null;
 
     if (this.activeStateAnimationName) {
-      this._notUsingAbilityFor = Math.min(
-        this.notUsingAbilityFor + deltaTime,
-        this.actorCurrentStats.attackspeed * 1000,
-      );
-
+      this._notUsingAbilityFor = this._notUsingAbilityFor + deltaTime;
       const currentActiveFrameData =
         this.stateAnimations[
           this.activeStateAnimationName
@@ -519,7 +521,7 @@ export default class PawnActor extends Actor {
     this.orderedAbilities = null;
     this.previousActiveAbilityIndex = null;
     this.activeAbilityIndex = null;
-    this.notUsingAbilityFor = null;
-    this.lockedTarget = null;
+    this._notUsingAbilityFor = null;
+    this.targetActor = null;
   }
 }

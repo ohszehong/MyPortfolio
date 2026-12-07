@@ -1,4 +1,5 @@
 {
   "spawnNewPawnOnWP": 0,
-  "upgradePawn": 1
+  "upgradePawn": 1,
+  "startGame": 2
 }

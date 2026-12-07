@@ -1,12 +1,14 @@
 import FacingDirections from "../../../Standards/FacingDirections.json" with { type: "json" };
 import SummonActorTypes from "../../../Standards/SummonActorTypes.json" with { type: "json" };
 import CharacterStateTypes from "../../../Standards/CharacterStateTypes.json" with { type: "json" };
+import TargetTypes from "../../../Standards/TargetTypes.json" with { type: "json" };
 
 export default function applyMovement(
   actor,
   mapMaxWidth,
   mapMaxHeight,
   deltaTime,
+  applyMaximumWalkingDistanceOnAllyActors = true,
 ) {
   const deltaPercent = deltaTime / 1000;
   const actorMovespeed = actor.actorCurrentStats.movespeed;
@@ -22,7 +24,7 @@ export default function applyMovement(
     if (actor.homing) {
       if (actor.singleTarget) {
         if (
-          !actor.targetActor?.actorState ||
+          actor.targetActor?.actorState == null ||
           actor.targetActor?.actorState === CharacterStateTypes.dying
         ) {
           actor.hasReachedTarget = true;
@@ -42,21 +44,25 @@ export default function applyMovement(
 
       //get angle in radians toward target
       const targetAngle = Math.atan2(vecY, vecX);
-      console.log("target angle:", targetAngle);
+      //console.log("target angle:", targetAngle);
 
       //snap to the targetAngle instantly in the beginning
       if (actor.currentFacingAngleInRadians === undefined) {
         actor.currentFacingAngleInRadians = targetAngle;
-        console.log("currentfacingangle:", actor.currentFacingAngleInRadians);
+        //console.log("currentfacingangle:", actor.currentFacingAngleInRadians);
       }
 
+      const MINIMUM_ANGLE_DIFF_FOR_CHANGE = 0.5; //in radian
       let diff = targetAngle - actor.currentFacingAngleInRadians;
-      diff = ((diff + Math.PI) % (2 * Math.PI)) - Math.PI;
-      const maxStep = actor.angularSpeed * deltaPercent;
-      actor.currentFacingAngleInRadians += Math.max(
-        -maxStep,
-        Math.min(maxStep, diff),
-      );
+
+      if (Math.abs(diff) >= MINIMUM_ANGLE_DIFF_FOR_CHANGE) {
+        diff = ((diff + Math.PI) % (2 * Math.PI)) - Math.PI;
+        const maxStep = actor.angularSpeed * deltaPercent;
+        actor.currentFacingAngleInRadians += Math.max(
+          -maxStep,
+          Math.min(maxStep, diff),
+        );
+      }
 
       actor.position.dx +=
         Math.cos(actor.currentFacingAngleInRadians) *
@@ -66,6 +72,11 @@ export default function applyMovement(
         Math.sin(actor.currentFacingAngleInRadians) *
         actor.actorCurrentStats.movespeed *
         deltaPercent;
+
+      // console.log(
+      //   "final current facing angle in radians: ",
+      //   actor.currentFacingAngleInRadians,
+      // );
       return;
     }
   } else if (actor.summonActorType === SummonActorTypes.VFXHitBox) {
@@ -75,11 +86,22 @@ export default function applyMovement(
     return;
   }
 
+  if (applyMaximumWalkingDistanceOnAllyActors) {
+    if (actor.currentCollision?.targetType === TargetTypes.ally) {
+      const MAXIMUM_WALKING_DISTANCE = 410;
+      if (actor.position?.dx >= MAXIMUM_WALKING_DISTANCE) {
+        return;
+      }
+    }
+  }
+
   let mapMaxWidthAfterOffset = mapMaxWidth;
   let mapMaxHeightAfterOffset = mapMaxHeight;
-  if (actor.collision) {
-    mapMaxWidthAfterOffset -= actor.collision.width + actor.collision.ddx;
-    mapMaxHeightAfterOffset -= actor.collision.height + actor.collision.ddy;
+  if (actor.currentCollision) {
+    mapMaxWidthAfterOffset -=
+      actor.currentCollision.width + actor.currentCollision.ddx;
+    mapMaxHeightAfterOffset -=
+      actor.currentCollision.height + actor.currentCollision.ddy;
   }
 
   switch (actor.facingDirection) {

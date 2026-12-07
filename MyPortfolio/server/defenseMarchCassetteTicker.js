@@ -46,6 +46,10 @@ class DefenseMarchClientSimulator {
     const remainder = timeDiff - totalDelta;
     this.prevTime = now + remainder;
 
+    if (!this.gameStatesManager?.cassetteContentIsStarted) {
+      return;
+    }
+
     //simulate ticks
     processTick_General(
       this.gameStatesManager,
@@ -138,7 +142,23 @@ function init() {
           return;
         }
 
-        if (signal === "a") {
+        if (signal === DefenseMarchSignalTypes.startGame) {
+          if (gameStatesManager.cassetteContentIsStarted) {
+            responseMessage = constructBasicResponseMessage(
+              "Cassette content is already started. Failed to start the game",
+              signal,
+              false,
+            );
+          } else {
+            gameStatesManager.cassetteContentIsStarted = true;
+            responseMessage = constructBasicResponseMessage(
+              "Cassette content is started now.",
+              signal,
+              true,
+            );
+            gameStatesManager.waveManager?.activate();
+          }
+        } else if (signal === "a") {
           //clientManager.playerActor.toWalkState(FacingDirections.left);
         } else if (signal === "d") {
           //clientManager.playerActor.toWalkState(FacingDirections.right);
@@ -228,6 +248,7 @@ function init() {
         clientIds.splice(index, 1);
         clients[message.value]?.gameStatesManager?.destroy();
         delete clients[message.value];
+        break;
     }
   });
 

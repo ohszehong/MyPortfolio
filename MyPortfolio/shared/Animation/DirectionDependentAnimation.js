@@ -26,9 +26,9 @@ export default class DirectionDependentAnimation extends Animation {
       (key) => key != activeDirection,
     );
 
-    remainingDirections.forEach((direction) => {
-      super.initFrames(animationFrames[direction]?.frames);
-    });
+    // remainingDirections.forEach((direction) => {
+    //   super.initFrames(animationFrames[direction]?.frames);
+    // });
 
     this.directionGroupedFrames.set(0, animationFrames[0]?.frames);
     this.directionGroupedFrames.set(1, animationFrames[1]?.frames);

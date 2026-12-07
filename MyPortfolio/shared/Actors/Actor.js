@@ -19,7 +19,10 @@ export default class Actor {
    */
 
   /** @type {Collision} */
-  collision = null;
+  defaultCollision = null;
+
+  /** @type {Collision} */
+  currentCollision = null;
 
   selectable;
 
@@ -36,7 +39,7 @@ export default class Actor {
     actorName,
     facingDirection,
     position = { dx: 0, dy: 0 },
-    collision = null,
+    defaultCollision = null,
     selectable = false,
   ) {
     if (tempId) {
@@ -52,8 +55,19 @@ export default class Actor {
       this.position = { ...position };
     }
 
-    if (collision && Object.keys(collision).length > 0) {
-      this.collision = { source: this, ...collision };
+    if (defaultCollision && Object.keys(defaultCollision).length > 0) {
+      this.defaultCollision = { source: this, ...defaultCollision };
+      this.currentCollision = {
+        source: this,
+        active: defaultCollision.active,
+        collisionType: defaultCollision.collisionType,
+        ddx: defaultCollision.ddx,
+        ddy: defaultCollision.ddy,
+        width: defaultCollision.width,
+        height: defaultCollision.height,
+        target: defaultCollision.target,
+        targetType: defaultCollision.targetType,
+      };
     }
 
     this.selectable = selectable;
@@ -81,7 +95,7 @@ export default class Actor {
   }
 
   toJSON() {
-    let copy = { ...this.collision };
+    let copy = { ...this.defaultCollision };
     delete copy.source;
 
     const data = {
@@ -90,7 +104,7 @@ export default class Actor {
       actorName: this.actorName,
       facingDirection: this.facingDirection,
       position: this.position,
-      collision: copy,
+      defaultCollision: copy,
       selectable: this.selectable,
     };
 
@@ -103,11 +117,10 @@ export default class Actor {
     this.actorName = null;
     this.position = null;
     this.previousPosition = null;
-    this.collision = null;
+    this.defaultCollision = null;
     this.selectable = null;
     this.currentRenderData = null;
     this.facingDirection = null;
-    this.shouldBeDestroyed = null;
   }
 
   destroy() {

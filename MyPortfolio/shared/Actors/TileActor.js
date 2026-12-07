@@ -56,7 +56,7 @@ export default class TileActor extends Actor {
       if (this.currentFrameIndex >= this.tiles.length) {
         this.currentFrameIndex = 0;
       }
-      this.collision = {
+      this.defaultCollision = {
         source: this,
         ...this.tiles[this.currentFrameIndex].collision,
       };

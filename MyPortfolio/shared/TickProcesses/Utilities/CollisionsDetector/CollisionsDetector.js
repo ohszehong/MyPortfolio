@@ -17,6 +17,7 @@ import TargetTypes from "../../../Standards/TargetTypes.json" with { type: "json
 /** @param {Collision} collisionA @param {Collision} collisionB */
 export function AIsCollidedWithB(collisionA, collisionB) {
   if (!isEligible(collisionA, collisionB)) return;
+  //console.log("eligible!");
 
   const [_collisionA, _collisionB] = _extractCollisionA_And_CollisionBForCalc(
     collisionA,
@@ -44,6 +45,7 @@ export function AIsCollidedWithB(collisionA, collisionB) {
       if (!AIsOverlappedWithBOnAxis(_collisionA, _collisionB, axis)) {
         return false;
       }
+      console.log("overlapped!");
     }
 
     return true;
@@ -53,8 +55,8 @@ export function AIsCollidedWithB(collisionA, collisionB) {
   return (
     _collisionA.dxEnd >= _collisionB.dx &&
     _collisionA.dx <= _collisionB.dxEnd &&
-    _collisionA.dyEnd >= _collisionB.dy &&
-    _collisionA.dy <= _collisionB.dyEnd
+    _collisionA.dyEnd <= _collisionB.dy &&
+    _collisionA.dy >= _collisionB.dyEnd
   );
 }
 
@@ -98,40 +100,54 @@ function _extractCollisionA_And_CollisionBForCalc(collisionA, collisionB) {
 
   //the other collision that is compared with the rotated box should have all 4 corners too even if they are not rotated for OBB
   for (let i = 0; i < collisions.length; i++) {
-    const collisionSourcePosition = collisions[i].source.position;
+    const currentCollision = collisions[i];
 
-    if (collisions[i].corners) {
+    if (!currentCollision) continue;
+    let collisionSourcePosition = currentCollision.source.position;
+
+    if (!collisionSourcePosition) {
+      collisionSourcePosition = {
+        dx:
+          currentCollision.source.targetPosition.dx -
+          currentCollision.width / 2,
+        dy:
+          currentCollision.source.targetPosition.dy +
+          currentCollision.height / 2,
+      };
+    }
+
+    if (currentCollision.corners) {
       _collisions[i] = [
         {
-          dx: collisionSourcePosition.dx + collisions[i].corners[0][0],
-          dy: collisionSourcePosition.dy - collisions[i].corners[0][1],
+          dx: collisionSourcePosition.dx + currentCollision.corners[0][0],
+          dy: collisionSourcePosition.dy + currentCollision.corners[0][1],
         },
         {
-          dx: collisionSourcePosition.dx + collisions[i].corners[1][0],
-          dy: collisionSourcePosition.dy - collisions[i].corners[1][1],
+          dx: collisionSourcePosition.dx + currentCollision.corners[1][0],
+          dy: collisionSourcePosition.dy + currentCollision.corners[1][1],
         },
         {
-          dx: collisionSourcePosition.dx + collisions[i].corners[2][0],
-          dy: collisionSourcePosition.dy - collisions[i].corners[2][1],
+          dx: collisionSourcePosition.dx + currentCollision.corners[2][0],
+          dy: collisionSourcePosition.dy + currentCollision.corners[2][1],
         },
         {
-          dx: collisionSourcePosition.dx + collisions[i].corners[3][0],
-          dy: collisionSourcePosition.dy - collisions[i].corners[3][1],
+          dx: collisionSourcePosition.dx + currentCollision.corners[3][0],
+          dy: collisionSourcePosition.dy + currentCollision.corners[3][1],
         },
       ];
     } else {
-      const dx = collisions[i].dx
-        ? collisions[i].dx
-        : collisionSourcePosition.dx + collisions[i].ddx;
-      const dy = collisions[i].dx
-        ? collisions[i].dy
-        : collisionSourcePosition.dy - collisions[i].ddy;
-      const dxEnd = collisions[i].dx
-        ? collisions[i].dx + collisions[i].width
-        : collisionSourcePosition.dx + collisions[i].ddx + collisions[i].width;
-      const dyEnd = collisions[i].dx
-        ? collisions[i].dy - collisions[i].height
-        : collisionSourcePosition.dy - collisions[i].ddy - collisions[i].height;
+      const dx = collisionSourcePosition.dx + currentCollision.ddx;
+      const dy = collisionSourcePosition.dy + currentCollision.ddy;
+      const dxEnd = currentCollision.dx
+        ? currentCollision.dx + currentCollision.width
+        : collisionSourcePosition.dx +
+          currentCollision.ddx +
+          currentCollision.width;
+      const dyEnd = currentCollision.dx
+        ? currentCollision.dy - currentCollision.height
+        : collisionSourcePosition.dy +
+          currentCollision.ddy -
+          currentCollision.height;
 
       if (collisionA.rotated || collisionB.rotated) {
         _collisions[i] = [
@@ -162,7 +178,7 @@ function _extractCollisionA_And_CollisionBForCalc(collisionA, collisionB) {
       }
     }
   }
-  return _collision;
+  return _collisions;
 }
 
 /**

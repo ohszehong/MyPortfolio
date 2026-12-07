@@ -2,6 +2,8 @@ import ProjectileActor from "../../../Actors/ProjectileActor.js";
 import VFXHitBoxActor from "../../../Actors/VFXHitBoxActor.js";
 
 import SummonActorTypes from "../../../Standards/SummonActorTypes.json" with { type: "json" };
+import CollisionTypes from "../../../Standards/CollisionTypes.json" with { type: "json" };
+import TargetTypes from "../../../Standards/TargetTypes.json" with { type: "json" };
 
 export default function playAllActorsAnimation(gameStatesManager, deltaTime) {
   if (!gameStatesManager) return;
@@ -40,48 +42,64 @@ export default function playAllActorsAnimation(gameStatesManager, deltaTime) {
 }
 
 function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
+  let collisionsData_ORIGINAL = [];
   if (currentFrameData.collisions?.length > 0) {
     currentFrameData.collisions.forEach((collision) => {
-      collision.source = actor;
+      const collisionData = {
+        source: actor,
+        active: collision.active,
+        collisionType: collision.collisionType,
+        ddx: collision.ddx,
+        ddy: collision.ddy,
+        width: collision.width,
+        height: collision.height,
+        duration: collision.duration,
+      };
 
       if (currentFrameData.ability) {
-        collision.abilityRef = currentFrameData.ability;
+        collisionData.abilityRef = currentFrameData.ability;
+        collisionData.target = currentFrameData.ability.target;
       }
+      //for summonedActor on straight line/path
+      else {
+        collisionData.target = actor.targetActor?.currentCollision?.targetType;
+      }
+
+      collisionsData_ORIGINAL.push(collisionData);
     });
 
-    let newCollisionsData = [];
+    let collisionsData_REVAMP = [];
 
     //rotate collision boxes based on projectile's currentFacingAngleInRadians
     if (actor.summonActorType === SummonActorTypes.Projectile) {
-      //TO-DO: continue here...
-      //check on summonactors array whether they exists
-      //also, check on why projectiles are not appearing...
-      console.log("sss: ", actor.currentFacingAngleInRadians);
       if (actor.currentFacingAngleInRadians != undefined) {
         const cos = Math.cos(actor.currentFacingAngleInRadians);
         const sin = Math.sin(actor.currentFacingAngleInRadians);
 
-        const rotatedCollisions = currentFrameData.collisions.forEach(
-          (collision) => {
-            let newCollisionData = {};
-            const ddx2 = collision.ddx + collision.width;
-            const ddy2 = collision.ddy - collision.height;
+        currentFrameData.collisions.forEach((collision) => {
+          let newCollisionData = {};
 
-            newCollisionData.source = actor;
-            newCollisionData.rotated = true;
+          const ddx2 = collision.ddx + collision.width;
+          const ddy2 = collision.ddy - collision.height;
 
-            //these are just the offset, add origin actor position to the corners later
-            newCollisionData.corners = [
-              [collision.ddx, collision.ddy],
-              [ddx2, collision.ddy],
-              [ddx2, ddy2],
-              [collision.ddx, ddy2],
-            ].map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
+          newCollisionData.source = actor;
+          newCollisionData.target =
+            actor.targetActor?.currentCollision?.targetType;
+          newCollisionData.active = collision.active;
+          newCollisionData.collisionType = collision.collisionType;
+          newCollisionData.duration = collision.duration;
+          newCollisionData.rotated = true;
 
-            console.log("new collision data: ", newCollisionData);
-            newCollisionsData.push(newCollisionData);
-          },
-        );
+          //these are just the offset, add origin actor position to the corners later
+          newCollisionData.corners = [
+            [collision.ddx, collision.ddy],
+            [ddx2, collision.ddy],
+            [ddx2, ddy2],
+            [collision.ddx, ddy2],
+          ].map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
+
+          collisionsData_REVAMP.push(newCollisionData);
+        });
       }
     } else if (actor.summonActorType === SummonActorTypes.VFXHitBox) {
       //if VFXHitBoxActor has a position meaning it can be stretched
@@ -89,9 +107,13 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
         currentFrameData.collisions.forEach((collision) => {
           let newCollisionData = {
             source: actor,
+            target: actor.targetActor?.currentCollision?.targetType,
+            active: collision.active,
+            collisionType: collision.collisionType,
             ddx: collision.ddx,
             ddy: collision.ddy,
             height: collision.height,
+            duration: collision.duration,
           };
 
           const actualWidthToTarget = Math.abs(
@@ -102,7 +124,7 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
             newCollisionData.width = actualWidthToTarget + newCollisionData.ddx;
           }
 
-          newCollisionsData.push(newCollisionData);
+          collisionsData_REVAMP.push(newCollisionData);
 
           //add currentActualWidth to currentRenderData for rendering
           actor.currentRenderData.frameData.spritesheetOffset.currentActualWidth =
@@ -112,9 +134,9 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
     }
 
     const collisions =
-      newCollisionsData.length > 0
-        ? newCollisionsData
-        : currentFrameData.collisions;
+      collisionsData_REVAMP.length > 0
+        ? collisionsData_REVAMP
+        : collisionsData_ORIGINAL;
 
     gameStatesManager.spawnCollisions.push(...collisions);
   }
@@ -148,13 +170,25 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
           gameStatesManager.summonActorsBlobDictionary.hitVFXs[summon.hitVFX];
       }
 
+      const currentSpritesheetTrimmedX =
+        currentFrameData.frameData.spritesheetTrimmedX;
+      const currentSpritesheetTrimmedY =
+        currentFrameData.frameData.spritesheetTrimmedY;
+      let trueDx = actor.position.dx;
+      if (actor.defaultCollision?.targetType === TargetTypes.ally) {
+        trueDx += summon.projectile.x + currentSpritesheetTrimmedX;
+      } else {
+        trueDx -= summon.projectile.x + currentSpritesheetTrimmedX;
+      }
+
       const truePosition = {
-        dx: actor.position.dx - summon.projectile.x,
-        dy: actor.position.dy - summon.projectile.y,
+        dx: trueDx,
+        dy:
+          actor.position.dy - summon.projectile.y + currentSpritesheetTrimmedY,
       };
 
       const travellingSpeed = summon.projectile.travellingSpeed;
-      const lockedTarget = actor.lockedTarget;
+      const targetActor = actor.targetActor;
       const homing = summon.homing;
 
       const metaData = ProjectileActor.constructProjectileMetaData(
@@ -165,7 +199,7 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
         null,
         scalingType,
         scalingValue,
-        lockedTarget,
+        targetActor,
         null,
         homing,
         singleTarget,
@@ -182,7 +216,7 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
       const VFXHitBoxBlobDictionary =
         gameStatesManager.summonActorsBlobDictionary.vfxs[summon.vfx];
 
-      const lockedTarget = actor.lockedTarget;
+      const targetActor = actor.targetActor;
       const homing = summon.homing;
 
       let position = null;
@@ -204,7 +238,7 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
         null,
         scalingType,
         scalingValue,
-        lockedTarget,
+        targetActor,
         null,
         homing,
         singleTarget,

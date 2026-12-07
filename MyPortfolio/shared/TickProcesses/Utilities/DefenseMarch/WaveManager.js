@@ -3,12 +3,13 @@ import PawnActor from "../../../Actors/PawnActor.js";
 export default class WaveManager {
   DELAY_BEFORE_NEXT_WAVE = 5000;
   WAVES_PER_BOSS_WAVE = 5;
-  NON_BOSS_ENEMIES_DUPLICATION_PER_WAVE = 2;
+  NON_BOSS_ENEMIES_DUPLICATION_PER_CYCLE = 2;
 
   gameStatesManager;
   wavesList;
 
   currentDelayed = 0;
+  active = false;
 
   constructor(gameStatesManager) {
     this.gameStatesManager = gameStatesManager;
@@ -25,7 +26,8 @@ export default class WaveManager {
     this.wavesList = [
       {
         top: [],
-        middle: ["bat", "bat", "bat", "arcaneArcher", "arcaneArcher"],
+        middle: ["evilWizard"],
+        //middle: ["bat", "bat", "bat", "arcaneArcher", "arcaneArcher"],
         bottom: [],
       },
       {
@@ -219,6 +221,7 @@ export default class WaveManager {
   }
 
   generatesNewWaveIfAvailable(deltaTime) {
+    if (!this.active) return false;
     if (this.gameStatesManager.enemyPawnActors.length != 0) return false;
 
     this.currentDelayed += deltaTime;
@@ -233,14 +236,23 @@ export default class WaveManager {
     const currentWave = this.gameStatesManager.currentWave;
     const [topPath, middlePath, bottomPath] =
       this.gameStatesManager.enemySummonLocations;
-    const nonBossDuplication =
-      (currentWave - 1) * this.NON_BOSS_ENEMIES_DUPLICATION_PER_WAVE;
 
     //select wave
     const remainder = currentWave % this.wavesList.length;
     const index = remainder === 0 ? this.wavesList.length - 1 : remainder - 1;
 
     const selectedWave = this.wavesList[index];
+
+    //determine current cycle
+    //remainder === 0 means it's the last wave in the waveList of this cycle
+    let currentCycle = Math.floor(currentWave / this.wavesList.length);
+    if (remainder === 0) {
+      currentCycle -= 1;
+    }
+
+    //currentCycle starts from 0
+    const nonBossDuplication =
+      currentCycle * this.NON_BOSS_ENEMIES_DUPLICATION_PER_CYCLE;
 
     if (selectedWave) {
       //dictates which boss to be spawned if it's a boss wave
@@ -328,9 +340,19 @@ export default class WaveManager {
         "B",
       );
 
+      //increase the wave count ahead
+      this.gameStatesManager.currentWave += 1;
       return true;
     }
     return false;
+  }
+
+  activate() {
+    this.active = true;
+  }
+
+  deactivate() {
+    this.active = false;
   }
 }
 

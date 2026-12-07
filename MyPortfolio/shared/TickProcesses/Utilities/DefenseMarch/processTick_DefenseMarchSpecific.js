@@ -65,11 +65,16 @@ function _determinePotentialTargetBasedOnUsableAbilities(
         ? ability.onSamePath
         : ability.melee;
 
+      //only apply this on ability that summons projectiles
+      const applyMinimumDistanceRestrictionOnProjectileAttack =
+        ability.summonProjectile ? true : false;
+
       finalTarget = getTarget(
         pawnActor,
         potentialTargets,
         ability.targetDistancePriority,
         onSamePath,
+        applyMinimumDistanceRestrictionOnProjectileAttack,
       );
 
       if (!finalTarget) return data;
@@ -104,13 +109,13 @@ function _determinePotentialTargetBasedOnUsableAbilities(
 }
 
 function _dictatesStateOnCooldownWithoutTarget(pawnActor, mapHalfWidth) {
-  if (pawnActor.collision?.targetType === TargetTypes.ally) {
+  if (pawnActor.currentCollision?.targetType === TargetTypes.ally) {
     if (pawnActor.position.dx < mapHalfWidth) {
       pawnActor.toWalkState(pawnActor.facingDirection);
     } else {
       pawnActor.toIdleState();
     }
-  } else if (pawnActor.collision?.targetType === TargetTypes.enemy) {
+  } else if (pawnActor.currentCollision?.targetType === TargetTypes.enemy) {
     //might need to create a gate with hp or some condition to lose the game
     if (pawnActor.position.dx > mapHalfWidth) {
       pawnActor.toWalkState(pawnActor.facingDirection);
@@ -129,7 +134,7 @@ function _determineAIPawnActorState(
 ) {
   if (!pawnActor) return;
 
-  //if the pawnActor is currently using ability means it has a lockedTarget that is within range before, therefore do nothing until the ability animation is ended
+  //if the pawnActor is currently using ability means it has a targetActor that is within range before, therefore do nothing until the ability animation is ended
   if (
     pawnActor.orderedAbilities?.length <= 0 ||
     pawnActor.actorState >= CharacterStateTypes.jumping
@@ -163,10 +168,10 @@ function _determineAIPawnActorState(
     //has target and is in range
     if (data.targetIsInRange) {
       if (pawnActor.canUseAbility()) {
-        pawnActor.lockedTarget = data.target;
+        pawnActor.targetActor = data.target;
         pawnActor.useAbility(data.selectedAbility.abilityIndex);
       } else {
-        pawnActor.lockedTarget = data.target;
+        pawnActor.targetActor = data.target;
         pawnActor.toIdleState();
       }
       return;

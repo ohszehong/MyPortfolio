@@ -23,14 +23,17 @@ import WalkPath from "../HUDs/WalkPath.js";
 import packageSocketMessageForSingleUser from "../../shared/SignalsManagers/packageSocketMessage.js";
 import DefenseMarchCassetteSignalsManager from "../../shared/SignalsManagers/DefenseMarchCassetteSignalsManager.js";
 import WaveManager from "../../shared/TickProcesses/Utilities/DefenseMarch/WaveManager.js";
+import VFXHitBoxActor from "../../shared/Actors/VFXHitBoxActor.js";
 
 export default class ClientStatesManager {
-  debug_mode = true;
+  DEBUG_MODE = true;
 
   userId = null;
   cassetteIndex = null;
   cassetteName = null;
   isActive = false;
+
+  cassetteContentIsStarted = false;
 
   /** @type {{current: {buttonUp: SVGRectElement, buttonLeft: SVGRectElement, buttonDown: SVGRectElement, buttonRight: SVGRectElement, buttonLWrapper: SVGRectElement, buttonRWrapper: SVGRectElement, buttonA: SVGCircleElement, buttonB: SVGCircleElement}}} */
   buttonsRef = null;
@@ -364,6 +367,8 @@ export default class ClientStatesManager {
           this._checkAttackAndHealCollisionsFlag = false;
           this._checkSoundTriggersFlag = true;
           this._checkJumpTriggersFlag = true;
+
+          this.cassetteContentIsStarted = true;
           break;
 
         case 1:
@@ -465,6 +470,8 @@ export default class ClientStatesManager {
             this.gameRootHUD.setHUDActive("CHUDStartGame", false);
             this.gameRootHUD.setHUDActive("CHUDMain", true);
             this.contentCanvas.dataset.hoverable = "default";
+
+            this._setKeyValue("p", true);
           };
 
           CHUDStartGame.addUIElement(LTitleDefense);
@@ -1353,6 +1360,8 @@ export default class ClientStatesManager {
     this.userId = null;
     this.isActive = false;
 
+    this.cassetteContentIsStarted = false;
+
     this.keys = {
       w: false,
       a: false,
@@ -1689,41 +1698,91 @@ export default class ClientStatesManager {
         }
 
         //draw collision boxes in debug mode
-        if (this.debug_mode) {
+        if (this.DEBUG_MODE) {
           context2d.save();
           context2d.strokeStyle = "red";
           context2d.lineWidth = 1;
 
-          //console.log("spawnCollisions: ", this.spawnCollisions);
-          // this.spawnCollisions.forEach((collision) => {
-          //   context2d.strokeRect(
-          //     collision.source.position.dx -
-          //       collision.ddx -
-          //       this.cameraPosition.x,
-          //     collision.source.position.dy -
-          //       collision.ddy -
-          //       this.cameraPosition.y,
-          //     collision.width,
-          //     collision.height,
-          //   );
-          // });
+          //TO-DO: check on why animation and collisions on evilWizard are so weird
+          //check on why rotated collision sometimes looks off place
+          //create gold increase and slot decrese when enemy died/ally died
 
-          //TO-DO: continue here, find out why the collisions position are all out of places
-          this.allActorsSortedByY.forEach((actor) => {
-            if (actor.collision) {
-              const currentFrameSpritesheetOffset =
-                actor.currentRenderData?.frameData?.spritesheetOffset;
-              context2d.strokeRect(
-                actor.position.dx + actor.collision.ddx,
-                actor.position.dy -
-                  actor.collision.ddy -
-                  currentFrameSpritesheetOffset.height -
-                  this.cameraPosition.y,
-                actor.collision.width,
-                actor.collision.height,
-              );
-            }
-          });
+          if (this.spawnCollisions.length > 0) {
+            this.spawnCollisions.forEach((collision) => {
+              const collisionSourceTargetActor = collision.source.targetActor;
+
+              if (collision.corners) {
+                //draw rotated collisions from rotated projectiles
+                const [c1, c2, c3, c4] = collision.corners;
+                const p1 = {
+                  dx: collision.source.position.dx + c1[0],
+                  dy: collision.source.position.dy + c1[1],
+                };
+                const p2 = {
+                  dx: collision.source.position.dx + c2[0],
+                  dy: collision.source.position.dy + c2[1],
+                };
+                const p3 = {
+                  dx: collision.source.position.dx + c3[0],
+                  dy: collision.source.position.dy + c3[1],
+                };
+                const p4 = {
+                  dx: collision.source.position.dx + c4[0],
+                  dy: collision.source.position.dy + c4[1],
+                };
+
+                context2d.beginPath();
+                context2d.moveTo(p1.dx, p1.dy);
+                context2d.lineTo(p2.dx, p2.dy);
+                context2d.lineTo(p3.dx, p3.dy);
+                context2d.lineTo(p4.dx, p4.dy);
+                context2d.closePath();
+                context2d.stroke();
+              } else {
+                const collisionDx = collision.source.position?.dx
+                  ? collision.source.position.dx
+                  : collision.source.targetPosition.dx -
+                    collisionSourceTargetActor.currentCollision.ddx -
+                    collisionSourceTargetActor.currentCollision.width / 2;
+                const collisionDy = collision.source.position?.dy
+                  ? collision.source.position.dy
+                  : collision.source.targetPosition.dy -
+                    collisionSourceTargetActor.currentCollision.ddy +
+                    collisionSourceTargetActor.currentCollision.height / 2;
+
+                const currentFrameSpritesheetOffset =
+                  collision.source?.currentRenderData?.frameData
+                    ?.spritesheetOffset;
+                context2d.strokeRect(
+                  collisionDx + collision.ddx - this.cameraPosition.x,
+                  collisionDy +
+                    collision.ddy -
+                    currentFrameSpritesheetOffset.height -
+                    this.cameraPosition.y,
+                  collision.width,
+                  collision.height,
+                );
+              }
+            });
+          }
+
+          if (this.allActorsSortedByY.length > 0) {
+            this.allActorsSortedByY.forEach((actor) => {
+              if (actor.currentCollision && actor.currentRenderData.frameData) {
+                const currentFrameSpritesheetOffset =
+                  actor.currentRenderData?.frameData?.spritesheetOffset;
+                context2d.strokeRect(
+                  actor.position.dx + actor.currentCollision.ddx,
+                  actor.position.dy +
+                    actor.currentCollision.ddy -
+                    currentFrameSpritesheetOffset.height -
+                    this.cameraPosition.y,
+                  actor.currentCollision.width,
+                  actor.currentCollision.height,
+                );
+              }
+            });
+          }
           context2d.restore();
         }
       }
@@ -1775,6 +1834,16 @@ export default class ClientStatesManager {
 
         if (data.type === SocketMessageTypes.userSignalResponse) {
           switch (data.value.message.signal) {
+            case DefenseMarchSignalTypes.startGame:
+              if (data.value.message.success) {
+                this.waveManager?.activate();
+                console.log("Activating wave manager.");
+                console.log(data.value.message.response);
+              } else {
+                console.log("Something is wrong. unable to start the game.");
+              }
+              break;
+
             case DefenseMarchSignalTypes.spawnNewPawnOnWP:
               if (!data.value.message.success) {
                 const index = this.allyPawnActors.findIndex(

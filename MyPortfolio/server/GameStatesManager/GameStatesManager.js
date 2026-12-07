@@ -26,6 +26,8 @@ export default class GameStatesManager {
   /** @type {WebSocket} */
   ws;
 
+  cassetteContentIsStarted = false;
+
   dirToCassetteContentData;
   dirToPawnActorsDataJSONFile;
   dirToSummonActorsDataJSONFile;
@@ -78,7 +80,7 @@ export default class GameStatesManager {
 
   //for DefenseMarchCassette (summon locations are init via loadTileMap)
   allySummonLocations = [];
-  enemySummonLocations = [];
+  Locations = [];
   goldCoins = 0;
   currentTotalUnits = 0;
   maxTotalUnits = 50;
@@ -366,6 +368,7 @@ export default class GameStatesManager {
             this.createNewIntroCassetteGameStates();
           }
           //load cassette specific things here...
+          this.cassetteContentIsStarted = true;
           return;
 
         case 1:

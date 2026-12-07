@@ -274,10 +274,12 @@
         "scalingType": "healing",
         "range": 210,
         "melee": false,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 1,
         "target": 1,
         "singleTarget": false,
         "repeatable": true,
+        "summonVFXHitBox": true,
         "spritesheetFile": "healSheet.png",
         "3": {
           "frames": [
@@ -558,7 +560,7 @@
     "motionValues": [15, 2, 5, 0, 0, 0],
     "defaultStats": {
       "health": 80,
-      "defense": 10,
+      "defense": 5,
       "attack": 15,
       "movespeed": 60,
       "attackspeed": 1,
@@ -576,6 +578,7 @@
         "target": 2,
         "singleTarget": true,
         "repeatable": true,
+        "summonProjectile": true,
         "spritesheetFile": "attack1Sheet.png",
         "3": {
           "frames": [
@@ -623,7 +626,7 @@
                     "y": 23,
                     "width": 1,
                     "height": 1,
-                    "travellingSpeed": 120
+                    "travellingSpeed": 200
                   },
                   "vfx": false,
                   "hitVFX": false,
@@ -991,6 +994,7 @@
         "target": 2,
         "singleTarget": true,
         "repeatable": true,
+        "summonProjectile": true,
         "spritesheetFile": "attack1Sheet.png",
         "3": {
           "frames": [
@@ -1114,10 +1118,12 @@
         "scalingType": "attack",
         "range": 200,
         "melee": false,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 2,
         "singleTarget": false,
         "repeatable": true,
+        "summonVFXHitBox": true,
         "spritesheetFile": "attack2Sheet.png",
         "3": {
           "frames": [
@@ -1239,6 +1245,7 @@
         "target": 2,
         "singleTarget": false,
         "repeatable": true,
+        "summonVFXHitBox": true,
         "spritesheetFile": "attack3Sheet.png",
         "3": {
           "frames": [
@@ -1742,6 +1749,7 @@
         "scalingType": "attack",
         "range": 50,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 2,
         "singleTarget": false,
@@ -2330,6 +2338,7 @@
         "scalingType": "attack",
         "range": 25,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 2,
         "singleTarget": false,
@@ -2722,6 +2731,7 @@
         "scalingType": "attack",
         "range": 30,
         "melee": true,
+        "affectSameLaneOnly": true,
         "singleTarget": false,
         "targetDistancePriority": 0,
         "target": 2,
@@ -2794,6 +2804,7 @@
         "scalingType": "attack",
         "range": 30,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 2,
         "singleTarget": false,
@@ -3298,10 +3309,12 @@
         "scalingType": "attack",
         "range": 450,
         "melee": false,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 1,
         "target": 2,
         "singleTarget": false,
         "repeatable": true,
+        "summonVFXHitBox": true,
         "spritesheetFile": "attack1Sheet.png",
         "3": {
           "frames": [
@@ -3422,6 +3435,7 @@
         "target": 2,
         "singleTarget": true,
         "repeatable": true,
+        "summonProjectile": true,
         "spritesheetFile": "attack2Sheet.png",
         "3": {
           "frames": [
@@ -3834,7 +3848,7 @@
       "defense": 10,
       "attack": 10,
       "movespeed": 50,
-      "attackspeed": 1,
+      "attackspeed": 2,
       "healing": 0
     },
     "maxLevel": 100,
@@ -3849,6 +3863,7 @@
         "target": 1,
         "singleTarget": true,
         "repeatable": true,
+        "summonProjectile": true,
         "spritesheetFile": "attack1Sheet.png",
         "2": {
           "frames": [
@@ -3944,7 +3959,7 @@
                     "y": 23,
                     "width": 7,
                     "height": 7,
-                    "travellingSpeed": 110
+                    "travellingSpeed": 200
                   },
                   "vfx": false,
                   "hitVFX": false,
@@ -4248,6 +4263,7 @@
         "scalingType": "attack",
         "range": 25,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -4768,6 +4784,7 @@
         "target": 1,
         "singleTarget": true,
         "repeatable": true,
+        "summonProjectile": true,
         "spritesheetFile": "attack1Sheet.png",
         "2": {
           "frames": [
@@ -5431,6 +5448,7 @@
         "scalingType": "attack",
         "range": 20,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -6007,6 +6025,7 @@
         "scalingType": "attack",
         "range": 15,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -6535,6 +6554,7 @@
         "scalingType": "attack",
         "range": 10,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 1,
         "target": 1,
         "singleTarget": false,
@@ -7423,6 +7443,7 @@
         "scalingType": "attack",
         "range": 50,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -8159,6 +8180,7 @@
         "target": 1,
         "singleTarget": true,
         "repeatable": true,
+        "summonProjectile": true,
         "spritesheetFile": "attack1Sheet.png",
         "2": {
           "frames": [
@@ -8738,6 +8760,7 @@
         "scalingType": "attack",
         "range": 30,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -8822,6 +8845,7 @@
         "scalingType": "attack",
         "range": 30,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -8910,6 +8934,7 @@
         "target": 1,
         "singleTarget": true,
         "repeatable": true,
+        "summonProjectile": true,
         "spritesheetFile": "attack3Sheet.png",
         "2": {
           "frames": [
@@ -9355,6 +9380,7 @@
         "scalingType": "attack",
         "range": 30,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -9463,6 +9489,7 @@
         "scalingType": "attack",
         "range": 30,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -9571,6 +9598,7 @@
         "scalingType": "attack",
         "range": 30,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -10110,6 +10138,7 @@
         "scalingType": "attack",
         "range": 40,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,
@@ -10206,6 +10235,7 @@
         "scalingType": "attack",
         "range": 40,
         "melee": true,
+        "affectSameLaneOnly": true,
         "targetDistancePriority": 0,
         "target": 1,
         "singleTarget": false,

@@ -24,8 +24,8 @@ export default function processTick_General(
   checkJumpTriggers = false,
   clientSide = true,
 ) {
-  handleSpawnCollisionsLifetime(gameStatesManager, deltaTime);
   handleActorsLifetime(gameStatesManager);
+  handleSpawnCollisionsLifetime(gameStatesManager, deltaTime);
 
   const allNonActorBlockCollisions =
     getAllNonActorBlockCollisions(gameStatesManager);
@@ -49,6 +49,7 @@ export default function processTick_General(
   if (checkAttackAndHealCollisions) {
     const allAttackAndHealCollisions =
       getAllSpawnedAttackAndHealCollisions(gameStatesManager);
+
     _checkAttackAndHealCollisions(
       allAlivePawnActors,
       allAttackAndHealCollisions,
@@ -98,7 +99,7 @@ function _moveActorsAndCheckBlockCollisions(
       if (actor === _actor) continue;
       if (_actor.actorState === CharacterStateTypes.dying) continue;
 
-      if (AIsCollidedWithB(actor.collision, _actor.collision)) {
+      if (AIsCollidedWithB(actor.currentCollision, _actor.currentCollision)) {
         actor.position = { ...actor.previousPosition };
         stopChecking = true;
         break;
@@ -108,7 +109,7 @@ function _moveActorsAndCheckBlockCollisions(
     if (stopChecking) continue;
 
     for (let collision of allNonActorBlockCollisions) {
-      if (AIsCollidedWithB(actor.collision, collision)) {
+      if (AIsCollidedWithB(actor.currentCollision, collision)) {
         //rewind actor position
         actor.position = { ...actor.previousPosition };
         break;
@@ -126,13 +127,31 @@ function _checkAttackAndHealCollisions(
     const ref = isSummonedActor ? collision.source : collision.abilityRef;
     const isSingleTarget = ref.singleTarget;
 
+    //for projectiles, immediately destroy it if the shooter is dying
+    if (ref.summonActorType === SummonActorTypes.Projectile) {
+      if (ref.from?.actorState === CharacterStateTypes.dying) {
+        ref.hasReachedTarget = true;
+        return;
+      }
+    }
+
     allAlivePawnActors.some((pawnActor) => {
-      //prevent projectile multi-hitting - other attacks are fine as their collision only appear once throughout their lifetime
+      //check whether the collision should hit on target on same lane only or not first
       if (
-        isSummonedActor &&
-        ref.summonActorType === SummonActorTypes.Projectile
+        collision.abilityRef?.affectSameLaneOnly ||
+        collision.source.affectSameLaneOnly
       ) {
-        if (ref.attackedPawnActorList.includes(pawnActor)) return false;
+        if (pawnActor.position.dy != collision.source.targetActor.position.dy) {
+          return false;
+        }
+      }
+
+      //prevent projectile multi-hitting - other attacks are fine as their collision only appear once throughout their lifetime
+      if (ref.summonActorType === SummonActorTypes.Projectile) {
+        if (ref.attackedPawnActorList.includes(pawnActor)) {
+          console.log("included...");
+          return false;
+        }
       }
 
       const shouldCheckWithTargetActorOnly = isSummonedActor
@@ -144,7 +163,7 @@ function _checkAttackAndHealCollisions(
       if (shouldCheckWithTargetActorOnly) {
         const collisionTargetActor = isSummonedActor
           ? ref.targetActor
-          : collision.source.lockedTarget;
+          : collision.source.targetActor;
 
         if (pawnActor != collisionTargetActor) {
           //skip current actor
@@ -157,7 +176,9 @@ function _checkAttackAndHealCollisions(
 
       //if pawnActor is attacked to death mid-way during this loop, skip all pawn actors for single+homing projectile
       if (pawnActor.actorState === CharacterStateTypes.dying) {
+        console.log("pawn actor is dying...");
         if (skipTargetChecking) {
+          ref.hasReachedTarget = true;
           return true;
         }
         return false;
@@ -165,18 +186,21 @@ function _checkAttackAndHealCollisions(
 
       if (!skipTargetChecking) {
         const collisionTarget = isSummonedActor
-          ? ref.targetActor?.collision?.targetType
+          ? ref.targetActor?.currentCollision?.targetType
           : ref.target;
 
         if (collisionTarget != TargetTypes.all) {
-          if (collisionTarget != pawnActor.collision?.targetType) {
+          if (collisionTarget != pawnActor.currentCollision?.targetType) {
             //skip
+            //console.log("invalid target: ", pawnActor.actorName);
             return false;
           }
+
+          //console.log("valid target: ", pawnActor.actorName);
         }
       }
 
-      const actorCollision = pawnActor.collision;
+      const actorCollision = pawnActor.currentCollision;
       if (actorCollision) {
         if (AIsCollidedWithB(collision, actorCollision)) {
           let scalarValue = 0;
@@ -188,9 +212,10 @@ function _checkAttackAndHealCollisions(
           switch (collision.collisionType) {
             case CollisionTypes.attackCollision:
               const actorDefense = pawnActor.actorCurrentStats.defense;
-              pawnActor.actorCurrentStats.health -= Math.max(
-                1,
-                scalarValue - actorDefense,
+              pawnActor.actorCurrentStats.health = Math.max(
+                pawnActor.actorCurrentStats.health -
+                  Math.max(1, scalarValue - actorDefense),
+                0,
               );
               if (pawnActor.actorCurrentStats.health <= 0) {
                 pawnActor.toDeathState(true);
@@ -229,7 +254,6 @@ function _checkAttackAndHealCollisions(
       //         [ddx2, ddy2],
       //         [collision.ddx, ddy2],
       //       ].map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
-      console.log("cosadasd: ", collision);
       const [c0, c1, , c3] = collision.corners;
 
       //two edges leaving corner c0
@@ -239,8 +263,8 @@ function _checkAttackAndHealCollisions(
       const by = c3[1] - c0[1];
 
       //vector from c0 to the targetPosition
-      const dx = px - c0.x;
-      const dy = py - c0.y;
+      const dx = ref.targetPosition.dx - (ref.position.dx + c0[0]);
+      const dy = ref.targetPosition.dy - (ref.position.dy + c0[1]);
 
       //dot product - imagine flattening the dx/dy vector to the two edges leaving corner c0 and check whether they are within the edges
       const projA = dx * ax + dy * ay;
@@ -252,6 +276,7 @@ function _checkAttackAndHealCollisions(
         projB >= 0 &&
         projB <= bx * bx + by * by
       ) {
+        console.log("reached target...");
         ref.hasReachedTarget = true;
       }
     }

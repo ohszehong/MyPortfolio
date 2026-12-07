@@ -2,7 +2,11 @@ export function handleSpawnCollisionsLifetime(gameStatesManager, deltaTime) {
   for (let i = gameStatesManager.spawnCollisions.length - 1; i >= 0; i--) {
     const collision = gameStatesManager.spawnCollisions[i];
 
-    if (!collision.duration || collision.duration <= 0) {
+    if (
+      collision.source?.shouldBeDestroyed ||
+      !collision.duration ||
+      collision.duration <= 0
+    ) {
       gameStatesManager.spawnCollisions.splice(i, 1);
       continue;
     }

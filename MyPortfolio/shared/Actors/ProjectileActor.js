@@ -204,6 +204,5 @@ export default class ProjectileActor extends SummonedActor {
     this.hitAnimations = null;
     this.angularSpeed = null;
     this.currentFacingAngleInRadians = null;
-    this.hasReachedTarget = null;
   }
 }

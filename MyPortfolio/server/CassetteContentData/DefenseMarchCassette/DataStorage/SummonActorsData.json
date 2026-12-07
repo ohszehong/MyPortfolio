@@ -17,9 +17,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 25,
+                  "ddx": 1,
                   "ddy": 1,
-                  "width": 6,
+                  "width": 30,
                   "height": 5,
                   "active": true
                 }
@@ -48,9 +48,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 22,
+                  "ddx": 1,
                   "ddy": -1,
-                  "width": 13,
+                  "width": 34,
                   "height": 10,
                   "active": true
                 }
@@ -79,9 +79,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -100,9 +100,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -121,9 +121,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -142,9 +142,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -163,9 +163,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -184,9 +184,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -205,9 +205,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -226,9 +226,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -247,9 +247,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -268,9 +268,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 2,
-                  "width": 23,
+                  "width": 28,
                   "height": 24,
                   "active": true
                 }
@@ -299,9 +299,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 15,
+                  "ddx": 1,
                   "ddy": 30,
-                  "width": 6,
+                  "width": 20,
                   "height": 5,
                   "active": true
                 }
@@ -329,9 +329,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 17,
-                  "width": 15,
+                  "width": 26,
                   "height": 16,
                   "active": true
                 }
@@ -350,9 +350,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 17,
-                  "width": 15,
+                  "width": 26,
                   "height": 16,
                   "active": true
                 }
@@ -371,9 +371,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 17,
-                  "width": 15,
+                  "width": 26,
                   "height": 16,
                   "active": true
                 }
@@ -392,9 +392,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 17,
-                  "width": 15,
+                  "width": 26,
                   "height": 16,
                   "active": true
                 }
@@ -423,9 +423,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 16,
-                  "width": 19,
+                  "width": 30,
                   "height": 15,
                   "active": true
                 }
@@ -436,9 +436,9 @@
             },
             {
               "spritesheetOffset": {
-                "x": 19,
+                "x": 1,
                 "y": 0,
-                "width": 18,
+                "width": 36,
                 "height": 11
               },
               "collisions": [
@@ -457,9 +457,9 @@
             },
             {
               "spritesheetOffset": {
-                "x": 37,
+                "x": 1,
                 "y": 0,
-                "width": 17,
+                "width": 53,
                 "height": 13
               },
               "collisions": [
@@ -486,9 +486,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 16,
-                  "width": 19,
+                  "width": 30,
                   "height": 15,
                   "active": true
                 }
@@ -507,9 +507,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 16,
-                  "width": 19,
+                  "width": 30,
                   "height": 15,
                   "active": true
                 }
@@ -528,9 +528,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 12,
+                  "ddx": 1,
                   "ddy": 16,
-                  "width": 19,
+                  "width": 30,
                   "height": 15,
                   "active": true
                 }
@@ -559,9 +559,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 5,
-                  "width": 11,
+                  "width": 16,
                   "height": 10,
                   "active": true
                 }
@@ -580,9 +580,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 5,
-                  "width": 11,
+                  "width": 16,
                   "height": 10,
                   "active": true
                 }
@@ -601,9 +601,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 5,
-                  "width": 11,
+                  "width": 16,
                   "height": 10,
                   "active": true
                 }
@@ -622,9 +622,9 @@
               "collisions": [
                 {
                   "collisionType": 1,
-                  "ddx": 6,
+                  "ddx": 1,
                   "ddy": 5,
-                  "width": 11,
+                  "width": 16,
                   "height": 10,
                   "active": true
                 }
@@ -1070,10 +1070,10 @@
               "collisions": [
                 {
                   "collisionType": 2,
-                  "ddx": 4,
-                  "ddy": 0,
-                  "width": 56,
-                  "height": 70,
+                  "ddx": 5,
+                  "ddy": 45,
+                  "width": 35,
+                  "height": 10,
                   "active": true
                 }
               ],

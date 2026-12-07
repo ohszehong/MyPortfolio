@@ -101,6 +101,15 @@ export default function transmitUserSignals() {
           break;
 
         case "p":
+          if (!this.cassetteContentIsStarted) {
+            this.sendMessageToServer(SocketMessageTypes.userInput, {
+              signal: DefenseMarchSignalTypes.startGame,
+            });
+            this.cassetteContentIsStarted = true;
+            keys.p = false;
+            return;
+          }
+
           /**
            * childHUDs = {HUD: xxx, active: true}
            */

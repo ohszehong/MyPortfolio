@@ -53,6 +53,8 @@ export default class SummonedActor extends Actor {
     movespeed: 0,
   };
 
+  affectSameLaneOnly;
+
   homing;
 
   duration; //if null -> 1) Projectile will stay until reached its target 2) VFXHitBox will stay until end of the animation
@@ -71,6 +73,7 @@ export default class SummonedActor extends Actor {
     homing = false,
     singleTarget = false,
     duration = null,
+    affectSameLaneOnly = true,
   ) {
     if (!from) {
       console.log(
@@ -121,6 +124,7 @@ export default class SummonedActor extends Actor {
       frameData: null,
     };
 
+    this.affectSameLaneOnly = affectSameLaneOnly;
     this.duration = duration;
   }
 
@@ -129,12 +133,12 @@ export default class SummonedActor extends Actor {
       this.targetPosition = {
         dx:
           this.targetActor?.position?.dx +
-          this.targetActor?.collision?.ddx +
-          this.targetActor?.collision?.width / 2,
+          this.targetActor?.currentCollision?.ddx +
+          this.targetActor?.currentCollision?.width / 2,
         dy:
-          this.targetActor?.position?.dy -
-          this.targetActor?.collision?.ddy -
-          this.targetActor?.collision?.height / 2,
+          this.targetActor?.position?.dy +
+          this.targetActor?.currentCollision?.ddy -
+          this.targetActor?.currentCollision?.height / 2,
       };
     }
   }

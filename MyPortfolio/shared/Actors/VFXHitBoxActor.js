@@ -28,6 +28,7 @@ export default class VFXHitBoxActor extends SummonedActor {
       VFXHitBoxMetaData.homing,
       VFXHitBoxMetaData.singleTarget,
       VFXHitBoxMetaData.duration,
+      VFXHitBoxMetaData.affectSameLaneOnly,
     );
 
     this.summonActorType = SummonActorTypes.VFXHitBox;
@@ -67,6 +68,7 @@ export default class VFXHitBoxActor extends SummonedActor {
     duration,
     VFXHitBoxBlobDictionary,
     latestAnimationData,
+    affectSameLaneOnly = true,
   ) {
     return {
       from: from,
@@ -83,6 +85,7 @@ export default class VFXHitBoxActor extends SummonedActor {
       duration: duration,
       VFXHitBoxBlobDictionary: VFXHitBoxBlobDictionary,
       latestAnimationData: latestAnimationData,
+      affectSameLaneOnly: affectSameLaneOnly,
     };
   }
 
