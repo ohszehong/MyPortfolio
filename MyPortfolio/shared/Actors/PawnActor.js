@@ -105,6 +105,8 @@ export default class PawnActor extends Actor {
 
   targetActor;
 
+  goldCoins = 0;
+
   constructor(
     staticId,
     tempId,
@@ -191,6 +193,7 @@ export default class PawnActor extends Actor {
       pawnActor.actorCurrentStats.attackspeed * 1000;
 
     pawnActor.targetActor = null;
+    pawnActor.goldCoins = actorBlobDictionary.goldCoins;
 
     return pawnActor;
   }

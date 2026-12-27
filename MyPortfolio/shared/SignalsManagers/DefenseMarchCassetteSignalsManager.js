@@ -46,11 +46,14 @@ export default class DefenseMarchCassetteSignalsManager {
 
         if (result.pawnActor) {
           this.statesManager.allyPawnActors.push(result.pawnActor);
+
           this.statesManager.goldCoins -= pawnActorCost;
           this.statesManager.currentTotalUnits += 1;
 
           result.success = true;
           result.message = `Successfully spawn ${actorName} at x: ${position.dx} y: ${position.dy}`;
+
+          console.log(result.message);
         }
       }
     }

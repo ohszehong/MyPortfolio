@@ -168,6 +168,8 @@ export default function wsInit(
           err.cause,
         ),
       );
+      console.log("WebSocket connection rejected with invalid request url:", req.url);
+      ws.close(4003, "invalid request url.");
     }
   });
 }

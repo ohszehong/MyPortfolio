@@ -79,6 +79,9 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
         currentFrameData.collisions.forEach((collision) => {
           let newCollisionData = {};
 
+          const widthToCollisionCenter = collision.ddx + collision.width / 2;
+          const heightToCollisionCenter = collision.ddy - collision.height / 2;
+
           const ddx2 = collision.ddx + collision.width;
           const ddy2 = collision.ddy - collision.height;
 
@@ -96,7 +99,20 @@ function _handleCurrentFrameData(gameStatesManager, actor, currentFrameData) {
             [ddx2, collision.ddy],
             [ddx2, ddy2],
             [collision.ddx, ddy2],
-          ].map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
+          ].map(([ddx, ddy]) => {
+            //Translate to collision center
+            const translatedDdx = ddx - widthToCollisionCenter;
+            const translatedDdy = ddy - heightToCollisionCenter;
+
+            //rotate
+            const rotatedDdx = translatedDdx * cos - translatedDdy * sin;
+            const rotatedDdy = translatedDdx * sin + translatedDdy * cos;
+
+            return [
+              rotatedDdx + widthToCollisionCenter,
+              rotatedDdy + heightToCollisionCenter,
+            ];
+          });
 
           collisionsData_REVAMP.push(newCollisionData);
         });

@@ -41,27 +41,29 @@ class DefenseMarchClientSimulator {
     const timeDiff = now - this.prevTime;
 
     //max-step: 5
-    const step = Math.max(Math.trunc(timeDiff / FIXED_DELTA_TIME_PER_TICK), 5);
+    const step = Math.min(Math.trunc(timeDiff / FIXED_DELTA_TIME_PER_TICK), 5);
     const totalDelta = FIXED_DELTA_TIME_PER_TICK * step;
     const remainder = timeDiff - totalDelta;
-    this.prevTime = now + remainder;
+    this.prevTime = now - remainder;
 
     if (!this.gameStatesManager?.cassetteContentIsStarted) {
       return;
     }
 
     //simulate ticks
-    processTick_General(
-      this.gameStatesManager,
-      totalDelta,
-      false,
-      true,
-      false,
-      false,
-      false,
-    );
+    for (let i = 0; i < step; i++) {
+      processTick_General(
+        this.gameStatesManager,
+        FIXED_DELTA_TIME_PER_TICK,
+        false,
+        true,
+        false,
+        false,
+        false,
+      );
 
-    this.processTick_Specific(totalDelta);
+      this.processTick_Specific(FIXED_DELTA_TIME_PER_TICK);
+    }
   }
 }
 
@@ -145,14 +147,20 @@ function init() {
         if (signal === DefenseMarchSignalTypes.startGame) {
           if (gameStatesManager.cassetteContentIsStarted) {
             responseMessage = constructBasicResponseMessage(
-              "Cassette content is already started. Failed to start the game",
+              {
+                message:
+                  "Cassette content is already started. Failed to start the game",
+              },
               signal,
               false,
             );
           } else {
             gameStatesManager.cassetteContentIsStarted = true;
             responseMessage = constructBasicResponseMessage(
-              "Cassette content is started now.",
+              {
+                message: "Cassette content is started now.",
+                startTime: Date.now(),
+              },
               signal,
               true,
             );

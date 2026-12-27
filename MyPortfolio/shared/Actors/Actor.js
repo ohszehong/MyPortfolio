@@ -6,6 +6,7 @@ export default class Actor {
 
   position;
   previousPosition; //for rewinding if blocked by something
+  frameBasedPosition; //position based on current frame
 
   /**
    * @typedef {Object} Collision
@@ -71,6 +72,10 @@ export default class Actor {
     }
 
     this.selectable = selectable;
+    this.frameBasedPosition = {
+      dx: 0,
+      dy: 0,
+    };
   }
 
   applyMovement(mapMaxWidth, mapMaxHeight, deltaTime) {}

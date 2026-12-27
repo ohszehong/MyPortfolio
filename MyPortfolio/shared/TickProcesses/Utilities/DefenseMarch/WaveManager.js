@@ -26,7 +26,7 @@ export default class WaveManager {
     this.wavesList = [
       {
         top: [],
-        middle: ["evilWizard"],
+        middle: ["bat", "evilWizard"],
         //middle: ["bat", "bat", "bat", "arcaneArcher", "arcaneArcher"],
         bottom: [],
       },
@@ -439,7 +439,7 @@ function summonWaveOnALane(
         currentDxPosition += SMALL_DISTANCE_BETWEEN_EACH_SUMMON;
       }
 
-      console.log(`Wave Manager (MOB): ${result.message}`);
+      //console.log(`Wave Manager (MOB): ${result.message}`);
     }
   }
   console.log("current wave: ", currentWave);

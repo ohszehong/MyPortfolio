@@ -20,6 +20,7 @@ export default class DirectionDependentAnimation extends Animation {
       actor,
       animationSpritesheetName,
       animationFrames[activeDirection].frames,
+      animationFrames.collision,
     );
 
     const remainingDirections = [...this.directionGroupedFrames.keys()].filter(

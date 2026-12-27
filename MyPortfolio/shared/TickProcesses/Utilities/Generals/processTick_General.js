@@ -24,8 +24,7 @@ export default function processTick_General(
   checkJumpTriggers = false,
   clientSide = true,
 ) {
-  handleActorsLifetime(gameStatesManager);
-  handleSpawnCollisionsLifetime(gameStatesManager, deltaTime);
+  playAllActorsAnimation(gameStatesManager, deltaTime);
 
   const allNonActorBlockCollisions =
     getAllNonActorBlockCollisions(gameStatesManager);
@@ -53,6 +52,7 @@ export default function processTick_General(
     _checkAttackAndHealCollisions(
       allAlivePawnActors,
       allAttackAndHealCollisions,
+      gameStatesManager,
     );
   }
 
@@ -71,7 +71,8 @@ export default function processTick_General(
     );
   }
 
-  playAllActorsAnimation(gameStatesManager, deltaTime);
+  handleActorsLifetime(gameStatesManager);
+  handleSpawnCollisionsLifetime(gameStatesManager, deltaTime);
 }
 
 //blockCollisions includes block collision from other pawn actors
@@ -121,6 +122,7 @@ function _moveActorsAndCheckBlockCollisions(
 function _checkAttackAndHealCollisions(
   allAlivePawnActors,
   allAttackAndHealCollisions,
+  gameStatesManager,
 ) {
   allAttackAndHealCollisions.forEach((collision) => {
     const isSummonedActor = collision.abilityRef ? false : true;
@@ -218,7 +220,18 @@ function _checkAttackAndHealCollisions(
                 0,
               );
               if (pawnActor.actorCurrentStats.health <= 0) {
+                console.log(pawnActor.actorName, " is attacked to death...");
                 pawnActor.toDeathState(true);
+
+                if (
+                  pawnActor.currentCollision?.targetType === TargetTypes.enemy
+                ) {
+                  gameStatesManager.goldCoins += pawnActor.goldCoins;
+                } else if (
+                  pawnActor.currentCollision?.targetType === TargetTypes.ally
+                ) {
+                  gameStatesManager.currentTotalUnits -= 1;
+                }
               }
               break;
 

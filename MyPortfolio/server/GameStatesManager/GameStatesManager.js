@@ -225,8 +225,8 @@ export default class GameStatesManager {
 
         case 1:
           this.cassetteName = "DefenseMarchCassette";
-          this.signalsManager = new DefenseMarchCassetteSignalsManager(this);
-          this.waveManager = new WaveManager(this);
+          //this.signalsManager = new DefenseMarchCassetteSignalsManager(this);
+          //this.waveManager = new WaveManager(this);
           this.dirToSummonActorsDataJSONFile = path.join(
             this.dirToCassetteContentData,
             this.cassetteName,
@@ -267,6 +267,7 @@ export default class GameStatesManager {
       clientManager.signalsManager = new DefenseMarchCassetteSignalsManager(
         clientManager,
       );
+      clientManager.waveManager = new WaveManager(clientManager);
 
       clientManager.allySummonLocations = serializedJSON.allySummonLocations;
       clientManager.enemySummonLocations = serializedJSON.enemySummonLocations;

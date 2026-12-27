@@ -141,8 +141,12 @@ export default class ClientStatesManager {
   allySummonLocations = [];
   enemySummonLocations = [];
 
+  previousGoldCoins = 0;
   goldCoins = 0;
+
+  previousCurrentTotalUnits = 0;
   currentTotalUnits = 0;
+
   maxTotalUnits = 50;
   currentWave = 1;
   maxWaves = 100;
@@ -300,6 +304,19 @@ export default class ClientStatesManager {
             }
             this.sortAllActorsByY();
 
+            const CHUDMain = this.gameRootHUD?.childHUDs?.CHUDMain;
+
+            if (CHUDMain) {
+              if (this.goldCoins !== this.previousGoldCoins) {
+                CHUDMain.HUD?.updateCurrentGoldCoinsLabel();
+                this.previousGoldCoins = this.goldCoins;
+              }
+
+              if (this.currentTotalUnits !== this.previousCurrentTotalUnits) {
+                CHUDMain.HUD?.updateCurrentTotalUnitsLabel();
+                this.previousCurrentTotalUnits = this.currentTotalUnits;
+              }
+            }
             //draw canvas...
             this.drawContentCanvas();
 
@@ -998,7 +1015,6 @@ export default class ClientStatesManager {
           };
 
           CHUDMain.updateCurrentTotalUnitsLabel = () => {
-            console.log("current total units: ", this.currentTotalUnits);
             CHUDMain.UIElements.LCurrentTotalUnits.setLabelText(
               `${this.currentTotalUnits}/${this.maxTotalUnits}`,
             );
@@ -1425,8 +1441,13 @@ export default class ClientStatesManager {
 
     this.allySummonLocations = [];
     this.enemySummonLocations = [];
+
+    this.previousCurrentTotalUnits = 0;
     this.goldCoins = 0;
+
+    this.previousCurrentTotalUnits = 0;
     this.currentTotalUnits = 0;
+
     this.maxTotalUnits = 50;
     this.currentWave = 1;
     this.maxWaves = 100;
@@ -1510,15 +1531,31 @@ export default class ClientStatesManager {
           }
           //SummonedActor -> either ProjectileActor or VFXHitBoxActor
           else if (actor.summonActorType != undefined) {
-            const summonActorTypeName =
-              actor.summonActorType === SummonActorTypes.Projectile
-                ? "projectiles"
-                : "vfxs";
+            let summonActorTypeName;
+            let extraOffsetX = 0;
+            let extraOffsetY = 0;
+
+            if (actor.currentRenderData.playingHitVFXs) {
+              summonActorTypeName = "hitVFXs";
+
+              const fromTargetType = actor.from?.currentCollision?.targetType;
+
+              if (fromTargetType === TargetTypes.ally) {
+                extraOffsetX = 20;
+              } else if (fromTargetType === TargetTypes.enemy) {
+                extraOffsetX = -20;
+              }
+            } else {
+              summonActorTypeName =
+                actor.summonActorType === SummonActorTypes.Projectile
+                  ? "projectiles"
+                  : "vfxs";
+            }
 
             /** @type {ImageBitmap} */
             const actorBitmap =
               this.summonActorsBlobDictionary[summonActorTypeName][
-                actor.actorName
+                actor.currentRenderData.animationSpritesheetName
               ]?.animationBlobs;
 
             const currentFrameSpritesheetOffset =
@@ -1529,8 +1566,12 @@ export default class ClientStatesManager {
               if (actor.currentFacingAngleInRadians) {
                 context2d.save();
                 context2d.translate(
-                  actor.position.dx + currentFrameSpritesheetOffset.width / 2,
-                  actor.position.dy - currentFrameSpritesheetOffset.height / 2,
+                  actor.position.dx +
+                    extraOffsetX +
+                    currentFrameSpritesheetOffset.width / 2,
+                  actor.position.dy +
+                    extraOffsetY -
+                    currentFrameSpritesheetOffset.height / 2,
                 );
                 context2d.rotate(actor.currentFacingAngleInRadians);
                 //differentiate dx dy and sx sy properly, one is destination (location ON THE CANVAS itself while another is the location on the bitmap used)
@@ -1559,8 +1600,9 @@ export default class ClientStatesManager {
                     currentFrameSpritesheetOffset.y,
                     currentFrameSpritesheetOffset.width,
                     currentFrameSpritesheetOffset.height,
-                    actor.position.dx - this.cameraPosition.x,
-                    actor.position.dy -
+                    actor.position.dx + extraOffsetX - this.cameraPosition.x,
+                    actor.position.dy +
+                      extraOffsetY -
                       this.cameraPosition.y -
                       currentFrameSpritesheetOffset.height,
                     actualWidthToTarget,
@@ -1578,10 +1620,11 @@ export default class ClientStatesManager {
                       currentFrameSpritesheetOffset.y,
                       currentFrameSpritesheetOffset.width,
                       currentFrameSpritesheetOffset.height,
-                      actor.targetPosition.dx -
+                      actor.targetPosition.dx +
+                        extraOffsetX -
                         this.cameraPosition.x -
                         currentFrameSpritesheetOffset.width / 2,
-                      hitboxDy - this.cameraPosition.y,
+                      hitboxDy + extraOffsetY - this.cameraPosition.y,
                       currentFrameSpritesheetOffset.width,
                       currentFrameSpritesheetOffset.height,
                     );
@@ -1589,15 +1632,15 @@ export default class ClientStatesManager {
                 }
               } else {
                 //draw normally, for non-rotated projectiles
-
                 context2d.drawImage(
                   actorBitmap,
                   currentFrameSpritesheetOffset.x,
                   currentFrameSpritesheetOffset.y,
                   currentFrameSpritesheetOffset.width,
                   currentFrameSpritesheetOffset.height,
-                  actor.position.dx - this.cameraPosition.x,
-                  actor.position.dy -
+                  actor.position.dx + extraOffsetX - this.cameraPosition.x,
+                  actor.position.dy +
+                    extraOffsetY -
                     this.cameraPosition.y -
                     currentFrameSpritesheetOffset.height,
                   currentFrameSpritesheetOffset.width,
@@ -1703,13 +1746,13 @@ export default class ClientStatesManager {
           context2d.strokeStyle = "red";
           context2d.lineWidth = 1;
 
-          //TO-DO: check on why animation and collisions on evilWizard are so weird
-          //check on why rotated collision sometimes looks off place
-          //create gold increase and slot decrese when enemy died/ally died
-
           if (this.spawnCollisions.length > 0) {
             this.spawnCollisions.forEach((collision) => {
               const collisionSourceTargetActor = collision.source.targetActor;
+
+              //TO-DO: make bat block collision larger
+              //fix evilWizard frame moving issue
+              //fix evilWizard sprite rotation issue
 
               if (collision.corners) {
                 //draw rotated collisions from rotated projectiles
@@ -1738,6 +1781,23 @@ export default class ClientStatesManager {
                 context2d.lineTo(p4.dx, p4.dy);
                 context2d.closePath();
                 context2d.stroke();
+              } else if (collision.source.summonActorType === undefined) {
+                //non vfx/projectile spawned hitbox (usually are melee hitboxes)
+                const currentFrameData =
+                  collision.source?.currentRenderData?.frameData;
+                const sourcePosition = collision.source?.position;
+
+                if (currentFrameData && sourcePosition) {
+                  context2d.strokeRect(
+                    sourcePosition.dx + collision.ddx - this.cameraPosition.x,
+                    sourcePosition.dy +
+                      collision.ddy -
+                      collision.height -
+                      this.cameraPosition.y,
+                    collision.width,
+                    collision.height,
+                  );
+                }
               } else {
                 const collisionDx = collision.source.position?.dx
                   ? collision.source.position.dx
@@ -1750,14 +1810,11 @@ export default class ClientStatesManager {
                     collisionSourceTargetActor.currentCollision.ddy +
                     collisionSourceTargetActor.currentCollision.height / 2;
 
-                const currentFrameSpritesheetOffset =
-                  collision.source?.currentRenderData?.frameData
-                    ?.spritesheetOffset;
                 context2d.strokeRect(
                   collisionDx + collision.ddx - this.cameraPosition.x,
                   collisionDy +
                     collision.ddy -
-                    currentFrameSpritesheetOffset.height -
+                    collision.height -
                     this.cameraPosition.y,
                   collision.width,
                   collision.height,
@@ -1769,17 +1826,21 @@ export default class ClientStatesManager {
           if (this.allActorsSortedByY.length > 0) {
             this.allActorsSortedByY.forEach((actor) => {
               if (actor.currentCollision && actor.currentRenderData.frameData) {
-                const currentFrameSpritesheetOffset =
-                  actor.currentRenderData?.frameData?.spritesheetOffset;
-                context2d.strokeRect(
-                  actor.position.dx + actor.currentCollision.ddx,
-                  actor.position.dy +
-                    actor.currentCollision.ddy -
-                    currentFrameSpritesheetOffset.height -
-                    this.cameraPosition.y,
-                  actor.currentCollision.width,
-                  actor.currentCollision.height,
-                );
+                const currentFrameData = actor.currentRenderData?.frameData;
+
+                if (currentFrameData) {
+                  context2d.strokeRect(
+                    actor.position.dx +
+                      actor.currentCollision.ddx -
+                      this.cameraPosition.x,
+                    actor.position.dy +
+                      actor.currentCollision.ddy -
+                      actor.currentCollision.height -
+                      this.cameraPosition.y,
+                    actor.currentCollision.width,
+                    actor.currentCollision.height,
+                  );
+                }
               }
             });
           }
@@ -1807,13 +1868,14 @@ export default class ClientStatesManager {
   }
 
   initWebSocket() {
-    //connect to websocket
-    this.webSocket = new WebSocket(
-      `${import.meta.env.VITE_WS_CONNECTION}//${
-        import.meta.env.VITE_ORIGIN_WITHOUT_HTTP
-      }/cassetteSocket?userId=${this.userId}`,
-      `cassette-${this.cassetteIndex}`,
-    );
+    const wsConnection = import.meta.env.VITE_WS_CONNECTION;
+    const wsBase = wsConnection.endsWith(":")
+      ? `${wsConnection}//${import.meta.env.VITE_ORIGIN_WITHOUT_HTTP}`
+      : wsConnection;
+    const wsUrl = new URL("/cassetteSocket", wsBase);
+    wsUrl.searchParams.set("userId", this.userId);
+
+    this.webSocket = new WebSocket(wsUrl, `cassette-${this.cassetteIndex}`);
 
     if (this.webSocket) {
       /** @type {WebSocket} */
@@ -1836,9 +1898,22 @@ export default class ClientStatesManager {
           switch (data.value.message.signal) {
             case DefenseMarchSignalTypes.startGame:
               if (data.value.message.success) {
-                this.waveManager?.activate();
-                console.log("Activating wave manager.");
-                console.log(data.value.message.response);
+                if (this.waveManager) {
+                  this.waveManager.activate();
+                  console.log("Activating wave manager.");
+                }
+
+                const startTime = data.value.message.response.startTime;
+                const currentTime = Date.now();
+
+                const totalElapsedTime = currentTime - startTime;
+                console.log("totalElapsedTime: ", totalElapsedTime);
+
+                this.waveManager.currentDelayed += totalElapsedTime;
+                console.log(
+                  "DefenseMarchCassette startGame response: ",
+                  data.value.message.response,
+                );
               } else {
                 console.log("Something is wrong. unable to start the game.");
               }
@@ -1854,21 +1929,12 @@ export default class ClientStatesManager {
                 if (index !== -1) {
                   //refund
                   const pawnActor = this.allyPawnActors[index];
-                  this.goldCoins +=
-                    pawnActor.currentLevel *
-                    this.pawnActorsBlobDictionary[pawnActor.actorName]
-                      .goldCoins;
+                  this.goldCoins += pawnActor.goldCoins;
 
                   this.allyPawnActors.splice(index, 1);
                   this.currentTotalUnits -= 1;
                 }
                 console.log("removing actor...");
-                const CHUDMain = this.gameRootHUD.childHUDs.CHUDMain;
-
-                if (CHUDMain) {
-                  CHUDMain.HUD?.updateCurrentGoldCoinsLabel();
-                  CHUDMain.HUD?.updateCurrentTotalUnitsLabel();
-                }
               } else {
                 //replace pawn actor tempId with the server entityId
                 const pawnActor = this.allyPawnActors.find(
@@ -1886,6 +1952,10 @@ export default class ClientStatesManager {
               break;
 
             case DefenseMarchSignalTypes.upgradePawn:
+              console.log(
+                "upgrade response from server: ",
+                data.value.message.response,
+              );
               if (data.value.message.response) {
                 console.log(data.value.message.response);
               }
@@ -2163,7 +2233,6 @@ export default class ClientStatesManager {
 
   sendMessageToServer(messageType, message = "") {
     if (this.webSocket?.readyState != WebSocket.OPEN) return;
-
     const packagedSocketMessage = JSON.stringify(
       packageSocketMessageForSingleUser(
         this.cassetteIndex,

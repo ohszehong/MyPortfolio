@@ -5,14 +5,18 @@ export default class Animation {
   currentFrameIndex = 0;
   totalDeltaTimeBeforeNextAnimationFrame = 0;
 
+  animationSpritesheetFile;
   animationSpritesheetName;
 
   //disregarding direction
   activeFrames = [];
 
+  //collision attached to this animation
+  collision = null;
+
   toJSON() {
     const data = {
-      name: this.animationSpritesheetName.split("Sheet.png")[0],
+      name: this.animationSpritesheetName,
       prevFrameIndex: this.prevFrameIndex,
       currentFrameIndex: this.currentFrameIndex,
       totalDeltaTimeBeforeNextAnimationFrame:
@@ -22,12 +26,20 @@ export default class Animation {
     return data;
   }
 
-  constructor(source, animationSpritesheetName, activeFrames) {
+  constructor(
+    source,
+    animationSpritesheetFile,
+    activeFrames,
+    animationCollision,
+  ) {
     this.source = source;
-    this.animationSpritesheetName = animationSpritesheetName;
+    this.animationSpritesheetFile = animationSpritesheetFile;
+    this.animationSpritesheetName =
+      animationSpritesheetFile.split("Sheet.png")[0];
 
     //this.initFrames(activeFrames);
     this.activeFrames = [...activeFrames];
+    this.collision = animationCollision;
   }
 
   getCurrentActiveFrameData(deltaTime) {
@@ -78,13 +90,30 @@ export default class Animation {
     this.prevFrameIndex = this.currentFrameIndex;
 
     //offset the trimmed parts to the source currentCollision if they have defaultCollision
-    if (this.source?.defaultCollision) {
+    const selectedCollision = this.collision
+      ? this.collision
+      : this.source?.defaultCollision;
+
+    const spritesheetTrimmedX =
+      this.activeFrames[this.currentFrameIndex]?.spritesheetTrimmedX ?? 0;
+    const spritesheetTrimmedY =
+      this.activeFrames[this.currentFrameIndex]?.spritesheetTrimmedY ?? 0;
+
+    const currentFrameHeight = chosenFrame?.spritesheetOffset?.height ?? 0;
+
+    if (selectedCollision && this.currentFrameIndex === 0) {
       this.source.currentCollision.ddx =
-        this.source.defaultCollision.ddx -
-        this.activeFrames[this.currentFrameIndex]?.spritesheetTrimmedX;
+        selectedCollision.ddx - spritesheetTrimmedX;
+
+      //the positional values from the spritesheet data starts from top-left, convert the offset based on bottom-left instead
       this.source.currentCollision.ddy =
-        this.source.defaultCollision.ddy -
-        this.activeFrames[this.currentFrameIndex]?.spritesheetTrimmedY;
+        selectedCollision.ddy -
+        spritesheetTrimmedY +
+        selectedCollision.height -
+        currentFrameHeight;
+
+      this.source.currentCollision.width = selectedCollision.width;
+      this.source.currentCollision.height = selectedCollision.height;
     }
 
     //do the same for attack/heal collisions
@@ -100,7 +129,10 @@ export default class Animation {
             ddx:
               currentFrameCollisions[i].ddx - chosenFrame.spritesheetTrimmedX,
             ddy:
-              currentFrameCollisions[i].ddy - chosenFrame.spritesheetTrimmedY,
+              currentFrameCollisions[i].ddy -
+              chosenFrame.spritesheetTrimmedY +
+              currentFrameCollisions[i].height -
+              currentFrameHeight,
             width: currentFrameCollisions[i].width,
             height: currentFrameCollisions[i].height,
           };
@@ -112,6 +144,7 @@ export default class Animation {
 
     return {
       sourceActorName: this.source.actorName,
+      animationSpritesheetFile: this.animationSpritesheetFile,
       animationSpritesheetName: this.animationSpritesheetName,
       frameData: this.activeFrames[this.currentFrameIndex],
       collisions: refinedCollisions,

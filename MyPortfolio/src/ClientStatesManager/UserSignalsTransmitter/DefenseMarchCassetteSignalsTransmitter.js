@@ -127,10 +127,6 @@ export default function transmitUserSignals() {
           } else if (CHUDMain.HUD?.UIElements?.WPBottom?.isFocused) {
             result = summonCharacterOnWP(2, actorName);
           }
-          if (result.success) {
-            CHUDMain.HUD.updateCurrentGoldCoinsLabel();
-            CHUDMain.HUD.updateCurrentTotalUnitsLabel();
-          }
 
           //reset the key no matter what as p key is action key (one time action)
           keys.p = false;
@@ -155,8 +151,7 @@ export default function transmitUserSignals() {
 
               this.sendMessageToServer(SocketMessageTypes.userInput, message);
 
-              CHUDMain.HUD.updateCharacterStatsAndCostsLabels();
-              CHUDMain.HUD.updateCurrentGoldCoinsLabel();
+              CHUDMain.HUD?.updateCurrentGoldCoinsLabel();
             }
 
             console.log(`Client: ${result.message}`);

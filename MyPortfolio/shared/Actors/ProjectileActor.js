@@ -175,6 +175,10 @@ export default class ProjectileActor extends SummonedActor {
       }
     } else {
       if (this.hitAnimations) {
+        if (!this.currentRenderData.playingHitVFXs) {
+          this.currentRenderData.playingHitVFXs = true;
+        }
+
         currentActiveFrameData =
           this.hitAnimations.getCurrentActiveFrameData(deltaTime);
 

@@ -45,7 +45,7 @@ export function AIsCollidedWithB(collisionA, collisionB) {
       if (!AIsOverlappedWithBOnAxis(_collisionA, _collisionB, axis)) {
         return false;
       }
-      console.log("overlapped!");
+      //console.log("overlapped!");
     }
 
     return true;
@@ -138,16 +138,18 @@ function _extractCollisionA_And_CollisionBForCalc(collisionA, collisionB) {
     } else {
       const dx = collisionSourcePosition.dx + currentCollision.ddx;
       const dy = collisionSourcePosition.dy + currentCollision.ddy;
-      const dxEnd = currentCollision.dx
-        ? currentCollision.dx + currentCollision.width
-        : collisionSourcePosition.dx +
-          currentCollision.ddx +
-          currentCollision.width;
-      const dyEnd = currentCollision.dx
-        ? currentCollision.dy - currentCollision.height
-        : collisionSourcePosition.dy +
-          currentCollision.ddy -
-          currentCollision.height;
+      const dxEnd =
+        currentCollision.dx != undefined
+          ? currentCollision.dx + currentCollision.width
+          : collisionSourcePosition.dx +
+            currentCollision.ddx +
+            currentCollision.width;
+      const dyEnd =
+        currentCollision.dy != undefined
+          ? currentCollision.dy - currentCollision.height
+          : collisionSourcePosition.dy +
+            currentCollision.ddy -
+            currentCollision.height;
 
       if (collisionA.rotated || collisionB.rotated) {
         _collisions[i] = [

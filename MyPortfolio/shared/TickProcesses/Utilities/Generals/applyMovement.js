@@ -44,12 +44,10 @@ export default function applyMovement(
 
       //get angle in radians toward target
       const targetAngle = Math.atan2(vecY, vecX);
-      //console.log("target angle:", targetAngle);
 
       //snap to the targetAngle instantly in the beginning
       if (actor.currentFacingAngleInRadians === undefined) {
         actor.currentFacingAngleInRadians = targetAngle;
-        //console.log("currentfacingangle:", actor.currentFacingAngleInRadians);
       }
 
       const MINIMUM_ANGLE_DIFF_FOR_CHANGE = 0.5; //in radian
@@ -72,11 +70,6 @@ export default function applyMovement(
         Math.sin(actor.currentFacingAngleInRadians) *
         actor.actorCurrentStats.movespeed *
         deltaPercent;
-
-      // console.log(
-      //   "final current facing angle in radians: ",
-      //   actor.currentFacingAngleInRadians,
-      // );
       return;
     }
   } else if (actor.summonActorType === SummonActorTypes.VFXHitBox) {
