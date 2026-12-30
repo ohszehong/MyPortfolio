@@ -1588,6 +1588,18 @@ export default class ClientStatesManager {
                   currentFrameSpritesheetOffset.height,
                 );
                 context2d.restore();
+
+                context2d.save();
+                if (actor.targetPosition) {
+                  context2d.fillStyle = "red";
+                  context2d.fillRect(
+                    actor.targetPosition.dx,
+                    actor.targetPosition.dy,
+                    5,
+                    5,
+                  );
+                }
+                context2d.restore();
               } else if (actor.summonActorType === SummonActorTypes.VFXHitBox) {
                 if (actor.position) {
                   const actualWidthToTarget =
@@ -1750,9 +1762,7 @@ export default class ClientStatesManager {
             this.spawnCollisions.forEach((collision) => {
               const collisionSourceTargetActor = collision.source.targetActor;
 
-              //TO-DO: make bat block collision larger
-              //fix evilWizard frame moving issue
-              //fix evilWizard sprite rotation issue
+              //TO-DO: fix evilWizard frame moving issue (add new properties for pawnActor, their actual width and height, measure them in aseprite, there's no other solution other than this...)
 
               if (collision.corners) {
                 //draw rotated collisions from rotated projectiles

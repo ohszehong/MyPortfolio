@@ -28,8 +28,8 @@ export default class ProjectileActor extends SummonedActor {
 
   hasReachedTarget = false;
 
-  //prevent multi-hit
-  attackedPawnActorList = [];
+  // //prevent multi-hit
+  // attackedPawnActorList = []; //not using it for now, we set every collision duration as none
 
   constructor(projectileMetaData) {
     const latestTravellingAnimationData =

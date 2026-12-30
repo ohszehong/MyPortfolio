@@ -43,14 +43,18 @@ export default function applyMovement(
       const vecY = currentTargetedPosition.dy - actor.position.dy;
 
       //get angle in radians toward target
-      const targetAngle = Math.atan2(vecY, vecX);
+      let targetAngle = Math.atan2(vecY, vecX);
 
-      //snap to the targetAngle instantly in the beginning
-      if (actor.currentFacingAngleInRadians === undefined) {
-        actor.currentFacingAngleInRadians = targetAngle;
+      if (actor.facingDirection === FacingDirections.left) {
+        targetAngle += Math.PI;
       }
 
-      const MINIMUM_ANGLE_DIFF_FOR_CHANGE = 0.5; //in radian
+      //snap to the targetAngle instantly in the beginning
+      //if (actor.currentFacingAngleInRadians === undefined) {
+      actor.currentFacingAngleInRadians = targetAngle;
+      //}
+
+      const MINIMUM_ANGLE_DIFF_FOR_CHANGE = 0.05; //in radian
       let diff = targetAngle - actor.currentFacingAngleInRadians;
 
       if (Math.abs(diff) >= MINIMUM_ANGLE_DIFF_FOR_CHANGE) {
@@ -62,14 +66,23 @@ export default function applyMovement(
         );
       }
 
-      actor.position.dx +=
+      const dxStep =
         Math.cos(actor.currentFacingAngleInRadians) *
         actor.actorCurrentStats.movespeed *
         deltaPercent;
-      actor.position.dy +=
+
+      const dyStep =
         Math.sin(actor.currentFacingAngleInRadians) *
         actor.actorCurrentStats.movespeed *
         deltaPercent;
+
+      if (actor.facingDirection === FacingDirections.left) {
+        actor.position.dx -= dxStep;
+        actor.position.dy -= dyStep;
+      } else {
+        actor.position.dx += dxStep;
+        actor.position.dy += dyStep;
+      }
       return;
     }
   } else if (actor.summonActorType === SummonActorTypes.VFXHitBox) {

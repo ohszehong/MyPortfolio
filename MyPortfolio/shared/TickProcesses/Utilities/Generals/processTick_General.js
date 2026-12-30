@@ -149,12 +149,13 @@ function _checkAttackAndHealCollisions(
       }
 
       //prevent projectile multi-hitting - other attacks are fine as their collision only appear once throughout their lifetime
-      if (ref.summonActorType === SummonActorTypes.Projectile) {
-        if (ref.attackedPawnActorList.includes(pawnActor)) {
-          console.log("included...");
-          return false;
-        }
-      }
+      //not using this for now, we have set every projectile's collision same as other attacks
+      // if (ref.summonActorType === SummonActorTypes.Projectile) {
+      //   if (ref.attackedPawnActorList.includes(pawnActor)) {
+      //     console.log("included...");
+      //     return false;
+      //   }
+      // }
 
       const shouldCheckWithTargetActorOnly = isSummonedActor
         ? isSingleTarget && ref.homing

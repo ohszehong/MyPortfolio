@@ -125,7 +125,6 @@ export default class Animation {
             source: this.source,
             active: currentFrameCollisions[i].active,
             collisionType: currentFrameCollisions[i].collisionType,
-            duration: chosenFrame.duration,
             ddx:
               currentFrameCollisions[i].ddx - chosenFrame.spritesheetTrimmedX,
             ddy:

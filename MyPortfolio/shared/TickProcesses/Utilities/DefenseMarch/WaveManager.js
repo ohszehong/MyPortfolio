@@ -25,10 +25,10 @@ export default class WaveManager {
     //boss always spawn at the middle lane
     this.wavesList = [
       {
-        top: [],
-        middle: ["bat", "evilWizard"],
+        top: ["bat"],
+        middle: [],
         //middle: ["bat", "bat", "bat", "arcaneArcher", "arcaneArcher"],
-        bottom: [],
+        bottom: ["bat"],
       },
       {
         top: ["bat", "", "arcaneArcher"],

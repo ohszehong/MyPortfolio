@@ -4513,10 +4513,10 @@
       "attack1": {
         "collision": {
           "collisionType": 0,
-          "ddx": 24,
-          "ddy": 23,
-          "width": 16,
-          "height": 17,
+          "ddx": 19,
+          "ddy": 16,
+          "width": 21,
+          "height": 22,
           "active": true,
           "target": 0
         },
@@ -4918,10 +4918,10 @@
       "walk": {
         "collision": {
           "collisionType": 0,
-          "ddx": 27,
-          "ddy": 25,
-          "width": 11,
-          "height": 13,
+          "ddx": 17,
+          "ddy": 18,
+          "width": 18,
+          "height": 20,
           "active": true,
           "target": 0
         },
@@ -5030,8 +5030,8 @@
     },
     "collision": {
       "collisionType": 0,
-      "ddx": 23,
-      "ddy": 21,
+      "ddx": 18,
+      "ddy": 16,
       "width": 18,
       "height": 20,
       "active": true,

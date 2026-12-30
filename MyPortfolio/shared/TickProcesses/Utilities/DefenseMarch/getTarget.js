@@ -1,6 +1,7 @@
 import getDistanceSquaredBetweenTwoActors from "../Generals/getDistanceSquaredBetweenTwoActors.js";
 import TargetTypes from "../../../Standards/TargetTypes.json" with { type: "json" };
 import CharacterStateTypes from "../../../Standards/CharacterStateTypes.json" with { type: "json" };
+import FacingDirections from "../../../Standards/FacingDirections.json" with { type: "json" };
 
 //targetDistancePriority -> 0 - nearest, 1 - furthest
 export default function getTarget(
@@ -25,6 +26,7 @@ export default function getTarget(
     }
   }
 
+  let prevDistance;
   for (const pawnActor of otherPawnActors) {
     if (pawnActor.actorState === CharacterStateTypes.dying) continue;
     if (mainPawnActor.tempId === pawnActor.tempId) {
@@ -62,13 +64,28 @@ export default function getTarget(
 
     if (!selectedTarget) {
       selectedTarget = pawnActor;
+
+      const a = selectedTarget.position.dx - mainPawnActor.position.dx;
+      const b = selectedTarget.position.dy - mainPawnActor.position.dy;
+      prevDistance = a * a + b * b;
+
       continue;
     }
 
+    let currentDistance;
+
+    const a = pawnActor.position.dx - mainPawnActor.position.dx;
+    const b = pawnActor.position.dy - mainPawnActor.position.dy;
+
+    currentDistance = a * a + b * b;
+
+    console.log("prev: ", prevDistance);
+    console.log("current: ", currentDistance);
+
     const pawnActorIsCurrentBestTarget =
       targetDistancePriority === 0
-        ? pawnActor.position.dx < selectedTarget.position.dx
-        : pawnActor.position.dx > selectedTarget.position.dx;
+        ? currentDistance <= prevDistance
+        : currentDistance > prevDistance;
     const _pawnActorIsCurrentBestTarget =
       mainPawnActor.currentCollision?.targetType === TargetTypes.ally
         ? pawnActorIsCurrentBestTarget
@@ -76,6 +93,7 @@ export default function getTarget(
 
     if (_pawnActorIsCurrentBestTarget) {
       selectedTarget = pawnActor;
+      prevDistance = currentDistance;
       continue;
     }
   }
